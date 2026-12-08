@@ -1,9 +1,11 @@
 # F09.4 — lineage e inventário por publicação
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Em 13/11/2026 foi acrescentada uma auditoria de leitura sobre operações
 aprovadas, sem modificar os produtores, dados ou ponteiros existentes.
 Implementação: `src.operation.lineage` e CLI `src.pipelines.inspect_lineage`.
-[Comando, dicionário de IDs e limites](../operacao/LINEAGE_E_INVENTARIO.md).
+[Comando, dicionário de IDs e limites](../historico/mvp/operacao/LINEAGE_E_INVENTARIO.md).
 
 A auditoria liga operação/tentativa/run, manifesto, coorte, modos/limites,
 versões de origem, lote/recibo, espelho, RAW, recorte, Bronze, landing, estado

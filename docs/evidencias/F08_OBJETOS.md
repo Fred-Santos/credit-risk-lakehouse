@@ -1,5 +1,7 @@
 # F08 — armazenamento de objetos local validado
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Execução real em 13/11/2026, após F07. Código produtor e configurações estão
 fixados pelos hashes do relatório; base de trabalho commit `61e7c75`.
 O consumidor administrativo e a documentação foram acrescentados depois.
@@ -77,7 +79,7 @@ versão 0 das quinze tabelas foram lidas na auditoria de retenção.
 Um processo Spark novo executou `src.object_store.admin inspect`, verificou a
 publicação atual e retornou os 22 meses. Evidência em
 `artifacts/f08/validation/consumer.json` e `consumer.log`.
-A [operação](../objetos/OPERACAO.md) reúne iniciar/parar/reiniciar, leitura
+A [operação](../historico/mvp/objetos/OPERACAO.md) reúne iniciar/parar/reiniciar, leitura
 histórica, ativação e manutenção. Parar conserva o backend. A fixture de ciclo
 de vida demonstrou parar/reiniciar e remover somente seu laboratório temporário
 internamente criado (`artifacts/f08/lifecycle_fixture.json`).

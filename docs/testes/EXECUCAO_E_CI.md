@@ -12,7 +12,7 @@ contam uma vez no relatório externo; seus cenários internos não são somados 
 | delta | Transações, incremento, publicação, recuperação e Gold em JVM isolada |
 | objects | API S3, S3A/Delta, persistência, falhas e exclusão de escritor |
 | analysis | Consumidor publicado e oráculos de indicadores |
-| e2e | RAW inventada → amostra → Bronze → sete pacotes → supervisor → Silver/Gold S3 |
+| e2e | Dois fluxos em JVMs separadas: MVP e expansão temporal com fontes de níveis 0/1/2 |
 
 Preparar dependências fixadas e executar a mesma sequência adotada pela CI:
 
@@ -26,6 +26,7 @@ bash scripts/bootstrap_objects.sh
 bash scripts/project.sh scripts/check_code.py
 bash scripts/project.sh scripts/run_tests.py --integration-required --report artifacts/tests/report.json
 bash scripts/project.sh scripts/check_acceptance.py --report artifacts/tests/report.json --output artifacts/tests/acceptance_matrix.json
+bash scripts/project.sh scripts/check_expansion_acceptance.py --report artifacts/tests/report.json --output artifacts/tests/expansion_acceptance.json
 ```
 
 O destino do export deve ser novo. Para inspecionar ou selecionar um grupo:
@@ -49,13 +50,15 @@ estão fixados por SHA, conferidos nas fontes oficiais de
 [upload-artifact](https://github.com/actions/upload-artifact/releases).
 A permissão do job é leitura de conteúdo; credenciais Git não são persistidas.
 
-O job não baixa Home Credit nem chama Kaggle. Executa em cópia sem data,
+O job não baixa Home Credit nem chama Kaggle. Os testes executam em cópia sem data,
 artifacts, runtime, credenciais, Git ou documentação. O notebook exportado tem
 outputs, attachments e metadados removidos; somente a cópia recebe novos hashes
 na cadeia de contratos. O notebook histórico e as publicações locais conservam
-seus vínculos originais. O manifesto registra ambos os hashes de cada arquivo.
+seus vínculos originais. O manifesto registra ambos os hashes de cada arquivo. Uma etapa documental
+separada lê os manuais do checkout com as dependências instaladas no export,
+sem exigir dados privados; seu relatório também é incluído nos artefatos do job.
 
-O teste e2e inventa quatro casos, três meses, quatro históricos, nulos e ausência
+O cenário histórico do wrapper e2e inventa quatro casos, três meses, quatro históricos, nulos e ausência
 de histórico; calcula à mão somas, cobertura e rótulos. A correção conserva o
 nome técnico `home_credit_with_simulated_change`, exigido pelo protocolo de
 eventos, mas os valores da fixture são inventados. Somente a identificação da
@@ -70,8 +73,9 @@ Retenção: sete dias. A configuração foi reproduzida localmente em ambiente n
 não há alegação de execução remota do GitHub Actions nesta etapa.
 
 O export é um pacote de código para validação, não a entrega final do portfólio.
-O notebook original ainda contém outputs históricos e não está liberado para
-publicação direta. F11 deve preparar a entrega e revisar divulgação/direitos.
+O notebook original ainda contém outputs históricos; o export mantém sua
+sanitização e hashes separados. F11 registrou o pacote sintético e autorrevisão.
+O [notebook atual](../../notebooks/README.md) é distribuído sem outputs.
 [Aceitação F10](../evidencias/F10_ACEITACAO.md).
 
 ## Ampliação E08
@@ -83,3 +87,18 @@ O wrapper e2e executa tanto o MVP quanto a expansão em JVMs separadas, com dado
 inventados e sem Kaggle. O workflow também verifica o gate da expansão e inclui
 os dois relatórios sintéticos entre os artefatos publicados. Não houve execução
 remota da CI nesta etapa.
+
+## Verificação documental
+
+Na cópia de trabalho com documentação, execute:
+
+```bash
+bash scripts/project.sh scripts/check_documentation.py
+# Na instalação com os artefatos reais da execução registrada:
+bash scripts/project.sh scripts/check_documentation.py --local-evidence
+```
+
+A verificação confere links/âncoras locais, dimensões e hashes contratuais ativos.
+O modo local também verifica as evidências citadas e os volumes do manifesto Bronze.
+Os 174 testes da E08 continuam sendo um resultado datado; a revisão documental
+e os novos testes de recibo JSON não reescrevem aquela contagem histórica.

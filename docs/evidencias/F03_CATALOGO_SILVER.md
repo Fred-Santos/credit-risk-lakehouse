@@ -1,5 +1,7 @@
 # Evidência F03.1 — catálogo e revisão das regras Silver
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data: 12/11/2026. Python 3.11.14 / Spark 3.5.7 no runtime local isolado.
 Não houve alteração do notebook, RAW, recorte ou dados Bronze. Não há tabela
 Silver materializada nesta entrega.
@@ -16,7 +18,7 @@ Silver materializada nesta entrega.
 - Inventário revisado: `44c2e5b39f94ed8fa45934ef9b52dc3201b1448a8152f6bf362350187b15f7ca`.
 
 Código ainda sem commit desta entrega. Catálogo em
-[CATALOGO_REGRAS_SILVER.md](../silver/CATALOGO_REGRAS_SILVER.md), política em
+[CATALOGO_REGRAS_SILVER.md](../historico/mvp/silver/CATALOGO_REGRAS_SILVER.md), política em
 [silver_policy_v1.yaml](../../configs/silver_policy_v1.yaml) e inventário em
 [INVENTARIO_NOTEBOOK.json](../silver/INVENTARIO_NOTEBOOK.json).
 

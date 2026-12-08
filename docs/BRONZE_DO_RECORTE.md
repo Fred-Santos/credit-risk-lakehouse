@@ -1,130 +1,50 @@
-# Bronze do recorte — entrada explícita e recuperação
+# Bronze temporal — entrada, publicação e recuperação
 
-**Escopo histórico: MVP de três fontes e 50 mil casos.** Para a seleção temporal
-atual, sem teto na janela, consulte o [README](../README.md) e a
-[Bronze da expansão](evidencias/E02_BRONZE_TEMPORAL.md).
-
-Implementada e validada em Linux/WSL em 12/11/2026. Escopo: F02.3.
-
-Atualizações posteriores: [qualidade F02.5](QUALIDADE_BRONZE.md) e
-[reconciliação F02.6](RECONCILIACAO_BRONZE.md) agora fazem parte do mesmo CLI e
-precedem o gate. Os resultados originais da F02.3 são históricos.
+Entrypoint: [build_expansion_bronze.py](../scripts/build_expansion_bronze.py).
+Implementação: [expansion.py](../src/bronze/expansion.py).
+Entrada: 32 Parquets e dicionário do [catálogo](../configs/home_credit_expansion_catalog.yaml).
+Política: [seleção temporal](RECORTE_E_LOTES.md).
 
 ## Executar
 
-Na raiz, para a seleção validada nesta entrega:
-
 ```bash
-bash scripts/project.sh -m src.pipelines.run_bronze_mvp --sample 7d58bbdaa00cbabfbce54d26
+bash scripts/project.sh -m scripts.acquire_expansion
+bash scripts/project.sh -m scripts.build_expansion_bronze
 ```
 
-Use o identificador retornado pelo construtor do recorte se houver outra seleção.
-O comando exige `--sample` ou `--raw`; não escolhe uma entrada silenciosamente.
-`--raw` é o modo explícito do fluxo anterior, com saída própria em `data/bronze/raw/`.
-Ele não é necessário para executar esta entrega.
+O comando usa `spark_expansion.yaml`, `local[2]` e heap de 8 GiB em JVM nova.
+Retorna JSON com `selection_id`, `status`, população, contagens por tabela,
+configuração e reuso. A sequência que encadeia os IDs está no
+[README](../README.md#1-adquirir-as-fontes-e-construir-a-bronze).
 
-| Origem/saída | Local |
-|---|---|
-| RAW original preservada | `data/raw/` |
-| Entrada imediata | `data/samples/<selection_id>/` |
-| Bronze desta seleção | `data/bronze/samples/<selection_id>/` |
-| Relatórios desta seleção | `artifacts/bronze/samples/<selection_id>/` |
+## Verificação e preservação
 
-Não modificar `configs/paths.yaml` para apontar a RAW à seleção. O
-[vínculo de entrada](../src/bronze/inputs.py) cria um contexto derivado:
-`raw_dir` continua apontando à origem original; `ingestion_dir` identifica a
-entrada imediata. Outras seleções e o modo RAW têm namespaces separados.
+Antes de ler, confere competição, caminho, tamanho e SHA-256 de cada RAW contra
+o journal `_acquisition`. Os shards de cada tabela exigem schemas idênticos.
+A base exige chave única/não nula e data ISO válida. As auxiliares são filtradas
+pelos casos da base, sem conversão de negócio ou limite próprio de linhas.
 
-## Verificação da entrada
+Metadados acrescentados: `_source_file`, `_selection_id`, `_run_id` e
+`_ingested_at_utc`. O arquivo de origem precisa pertencer aos shards catalogados.
+Data de ingestão não comprova disponibilidade histórica para predição.
 
-Antes de iniciar Spark, o vínculo exige identificador válido, manifesto publicado,
-identidade consistente, contrato compatível, aprovações de origem/recorte e
-checksums dos arquivos da seleção. Não é preciso regenerar o recorte porque
-o código de uma etapa posterior mudou.
+## Publicação e retry
 
-Um `_input.json` vincula o namespace Bronze à entrada e ao hash do manifesto.
-Uma pasta existente com dados sem esse vínculo é bloqueada para revisão, em vez
-de ser adotada automaticamente. A entrada é novamente verificada antes da aprovação.
+As 17 tabelas são escritas em staging privado sob lock local cooperante. Cada
+saída é relida e comparada com a RAW selecionada por multiconjunto nos dois
+sentidos. Os checksums RAW são conferidos novamente ao terminar.
+Só após todas as verificações o pacote recebe `_bronze.json` aprovado e rename
+para `data/bronze/expansion/<selection_id>/`. Não há gate `_READY` neste fluxo.
 
-## Unidade de publicação e retry
+Uma falha preserva `_progress.json` no staging, sem promover o pacote parcial.
+Retry com destino já existente verifica identidade, checksums, conjunto de
+fontes e reconciliação. Bytes divergentes bloqueiam a execução; não apague a
+saída para forçar reuso. As publicações aprovadas permanecem preservadas.
 
-O [builder](../src/bronze/build_bronze.py) mantém a publicação por arquivo:
+## Resultado e limites
 
-```text
-<namespace Bronze>/<dataset>/ingest_batch=<hash do caminho relativo>/
-  part-*.parquet
-  _SUCCESS
-  _ingestion.json
-```
-
-Os dados são escritos em `.staging`, conferidos e publicados por rename no mesmo
-filesystem. O manifesto de ingestão v2 registra origem, checksum, primeiro
-`run_id` e checksums dos Parquets de saída. Dados e manifesto ficam visíveis juntos.
-
-Na reexecução, origem e arquivos confirmados precisam coincidir com os registros.
-Se coincidirem, o arquivo não é regravado. Saída alterada, arquivo extra ou
-manifesto sem checksums bloqueia a tentativa; não há reparo destrutivo automático.
-Bronze antiga sem os registros necessários deve ser revisada e reconstruída em
-namespace separado, preservando a versão anterior.
-
-Uma falha pode deixar arquivos anteriores já confirmados. O retry reconhece
-esses commits e retoma os restantes. Isso produz efeito idempotente nas condições
-do contrato, sem alegar transação distribuída ou rollback da execução inteira.
-
-## Gate da execução
-
-[run_bronze_mvp.py](../src/pipelines/run_bronze_mvp.py) grava `_READY.json` somente
-após materialização, regras atuais de qualidade, contagens esperadas e geração
-de métricas/lineage/inventário. O marcador registra execução verificadora,
-identidade da entrada, contagens e checksums de dados/manifestos de controle.
-
-| Estado | Marcador e dados |
-|---|---|
-| Entrada recusada no preflight | Nenhuma nova carga iniciada |
-| Execução iniciada | `_READY.json` retirado; commits anteriores podem existir |
-| Falha após iniciar | Marcador ausente; relatório `failed`; commits preservados para retry |
-| Execução aprovada | Marcador `passed` e relatório com referência à entrada |
-
-Consumidores deverão exigir a conclusão do namespace escolhido. Uma pasta com
-Parquets, isoladamente, não informa se qualidade e etapas seguintes passaram.
-F03 integrará esse protocolo ao consumo Silver. Para revalidar o estado atual,
-repetir o comando acima; corrupção será detectada pelos checksums.
-
-O lock `.pipeline.lock` cobre o entrypoint inteiro; `.ingestion.lock` protege o
-builder. São locks locais não bloqueantes. O teste entre processos também
-conferiu sua liberação após a morte do processo que mantinha o lock.
-
-## Metadados de linha
-
-| Campo | Significado |
-|---|---|
-| `_run_id` | Execução que confirmou a primeira ingestão daquele arquivo |
-| `_ingest_date` | Data de ingestão no laboratório, na sessão UTC |
-| `_source_file` | URI do Parquet imediato do recorte |
-| `ingest_batch` | Partição técnica derivada da identidade do arquivo |
-
-Na reexecução, `_run_id` e `_ingest_date` anteriores são preservados. A execução
-que verificou o estado mais recentemente aparece no relatório e em `_READY.json`.
-O lineage referencia recorte e RAW original, permitindo seguir a cadeia.
-
-`ingest_batch` não é o lote de semanas `b00`/`b01`/`b02`. Nesta entrega, o snapshot
-inteiro foi ingerido: 50 mil casos e seus relacionados. A entrega cronológica
-dos lotes, correções e merges ainda será desenvolvida em F04.
-
-## Evidências e limites
-
-Resultados reais e testes em [F02_BRONZE_RECORTE.md](evidencias/F02_BRONZE_RECORTE.md).
-Relatórios por execução, regras, inventário e lineage ficam em `artifacts/bronze/`,
-fora do Git. O tempo do relatório de métricas difere do tempo da função de pipeline.
-
-O gate verifica as regras atuais e contagens; F02.5 ainda alinhará integralmente
-as regras ao contrato novo, incluindo auxiliar histórica vazia legítima.
-F02.6 fará a comparação completa de valores recorte → Bronze e a reconciliação
-de proveniência. Isso não foi declarado concluído por uma comparação de contagens.
-
-Os testes de interrupção induzem exceções após escrita Spark e após rename.
-Não foi simulado desligamento do computador ou morte abrupta da árvore JVM durante
-a escrita. As garantias de filesystem serão revistas para objetos em F08.
-
-Esta Bronze continua em Parquet. Transações Delta nas camadas seguintes e
-publicação consistente entre tabelas Silver/Gold permanecem no roteiro.
+A E02 registrou 447.305 casos e 92.174.107 linhas nas 17 tabelas. A Bronze não é
+Delta; a conversão ocorre na Silver. A estrutura vazia de `train_tax_registry_c_1`
+é preservada. [Qualidade](QUALIDADE_BRONZE.md), [reconciliação](RECONCILIACAO_BRONZE.md)
+e [evidência E02](evidencias/E02_BRONZE_TEMPORAL.md).
+O builder antigo por arquivo e gate `_READY` está no [histórico](historico/mvp/BRONZE_DO_RECORTE.md).

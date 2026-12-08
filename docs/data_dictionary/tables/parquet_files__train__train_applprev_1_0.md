@@ -1,5 +1,7 @@
 # parquet_files/train/train_applprev_1_0.parquet
 
+> Perfil RAW histórico por arquivo. Não representa a seleção temporal atual; veja o [estado consolidado](../../ESTADO_ATUAL.md) e os [contratos ativos](../../contratos/README.md).
+
 - Run ID: 20260224T161905Z_b668328e
 
 - Linhas: 3887684

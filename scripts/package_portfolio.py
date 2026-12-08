@@ -42,8 +42,8 @@ def package(demo,output,report_path):
                 if not reference.is_relative_to(ROOT):
                     raise ValueError('Referência documental fora da origem')
                 if reference.is_file() and reference.suffix=='.md':pending.append(reference)
-                elif reference.is_file() and reference.suffix in ('.png','.svg') and reference.is_relative_to(ROOT/'docs'):
-                    if reference.is_symlink():raise ValueError('Imagem não pode ser symlink')
+                elif reference.is_file() and reference.suffix in ('.png','.svg','.json') and reference.is_relative_to(ROOT/'docs'):
+                    if reference.is_symlink():raise ValueError('Artefato documental não pode ser symlink')
                     image_target=source/reference.relative_to(ROOT)
                     image_target.parent.mkdir(parents=True,exist_ok=True)
                     shutil.copyfile(reference,image_target)
@@ -65,7 +65,7 @@ def package(demo,output,report_path):
                 if not reference.is_relative_to(source):
                     raise ValueError('Link fora do pacote: '+link)
                 root_part=reference.relative_to(source).parts[0]
-                if (reference.suffix=='.md' or root_part in ('src','scripts','configs','tests','notebooks')) and not reference.exists():
+                if (reference.suffix=='.md' or (root_part=='docs' and reference.suffix=='.json') or root_part in ('src','scripts','configs','tests','notebooks')) and not reference.exists():
                     raise ValueError('Link ausente no pacote: '+str(document.relative_to(source))+': '+link)
         tokens=audit_source.known_secrets()
         entries={}

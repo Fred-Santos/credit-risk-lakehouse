@@ -74,7 +74,7 @@ originais foram preservados; isso não declara a árvore original pronta para
 publicação externa. Não houve push ou publicação externa nesta etapa.
 
 README, arquitetura, contratos, operação S3 e guia de estudo foram atualizados,
-com o [capítulo 13](../estudo/13_EXPANSAO_E_VALIDACAO_TEMPORAL.md) dedicado à expansão.
+com o [contrato temporal vigente](../contratos/EXPANSAO_SILVER_E_ABT.md) dedicado à expansão.
 A CI passa a exigir também o gate X01–X17 e a guardar o relatório do e2e ampliado.
 As evidências de volume real das 17 fontes e das 42 Delta permanecem em E02–E07;
 a fixture de cinco fontes testa comportamento, não substitui essas evidências.

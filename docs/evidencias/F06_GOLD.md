@@ -1,5 +1,7 @@
 # Evidência F06 — ABT incremental e indicadores publicados
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data local: 13/11/2026. Python 3.11.14, Java 17, Spark 3.5.7 e Delta 3.3.2,
 `local[2]`, driver 2 GiB, quatro partições shuffle. F06.1–F06.6 aceitas no
 filesystem local, após a execução aprovada de F05.
@@ -8,7 +10,7 @@ filesystem local, após a execução aprovada de F05.
 
 | Item | Evidência |
 |---|---|
-| F06.1 | [Contrato](../contratos/ABT.md): grão, 19 colunas, tipos, fórmulas, nulos e disponibilidade retrospectiva |
+| F06.1 | [Contrato](../historico/mvp/contratos/ABT.md): grão, 19 colunas, tipos, fórmulas, nulos e disponibilidade retrospectiva |
 | F06.2 | Agregação histórica antes dos joins; fixture de dois históricos preserva os três casos |
 | F06.3 | ABT Delta validada e manifesto com três Silver e duas Gold |
 | F06.4 | Correção auxiliar seleciona um caso; chegada tardia insere um; igualdade integral nos dois sentidos |
@@ -125,7 +127,7 @@ Código/configuração estão arquivados por hash nos manifestos. O relatório l
 o relatório F05 por hash; os manifestos ligam as publicações Silver e o pai
 analítico. Logs: `artifacts/f06/validation/integration.log` e
 `artifacts/f06/validation/real.log`. Operação em
-[ABT_E_INDICADORES.md](../gold/ABT_E_INDICADORES.md).
+[ABT_E_INDICADORES.md](../historico/mvp/gold/ABT_E_INDICADORES.md).
 
 O custo inclui cópia privada da ABT, MERGE por casos afetados, materialização
 SQL mensal integral e várias reconciliações completas. Não representa latência

@@ -1,5 +1,7 @@
 # Evidência F03.5 — contratos Silver persistidos
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data: 12/11/2026. Runtime isolado local: Python 3.11.14, Spark 3.5.7 e Delta 3.3.2.
 Validação somente por leitura do pacote inicial; nenhuma versão/tabela regravada.
 
@@ -32,7 +34,7 @@ As três tabelas foram lidas em versão 0, com os mesmos UUIDs registrados em F0
 
 Código ainda sem commit desta entrega. O relatório registra o contrato compilado,
 hashes, input, versões, UUIDs e cada check. Definição e limites em
-[SILVER_INICIAL.md](../contratos/SILVER_INICIAL.md).
+[SILVER_INICIAL.md](../historico/mvp/contratos/SILVER_INICIAL.md).
 
 ## Esperado e obtido
 

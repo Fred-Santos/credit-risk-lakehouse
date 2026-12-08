@@ -1,5 +1,7 @@
 # Evidência — abertura de F00
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data: 12/11/2026. Escopo: F00.1, investigação F00.2 e registro F00.6.
 Inspeção de ambiente complementar a F01.1, ainda não aceita como inventário da
 máquina final do usuário. Sem execução da pipeline e sem `run_id` de dados.

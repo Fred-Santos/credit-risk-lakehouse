@@ -1,5 +1,7 @@
 """E02: seleção temporal completa e Bronze reconciliada em namespace próprio."""
 import json
+from contextlib import redirect_stdout
+import sys
 import uuid
 import yaml
 from pathlib import Path
@@ -24,7 +26,9 @@ def main():
         heap = spark._jvm.java.lang.Runtime.getRuntime().maxMemory()
         if abs(heap-8*1024**3)>64*1024**2:
             raise RuntimeError('Heap efetivo diverge de 8 GiB')
-        manifest, reused = build_temporal_bronze(root,spark,catalog,policy)
+        # stdout é o recibo JSON consumido pelo roteiro; progresso vai para stderr.
+        with redirect_stdout(sys.stderr):
+            manifest, reused = build_temporal_bronze(root,spark,catalog,policy)
         summary = {'selection_id':manifest['selection_id'],'status':manifest['status'],
             'reused':reused,'population':manifest['population'],
             'tables':{n:v['bronze_rows'] for n,v in manifest['tables'].items()},

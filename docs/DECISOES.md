@@ -1,8 +1,31 @@
 # Registro de decisões — Credit Risk Lakehouse
 
-Revisado em 20/11/2026. Este registro explica escolhas, alternativas e limites
+Revisado em 07/12/2026. Este registro explica escolhas, alternativas e limites
 da implementação. A execução de cada comportamento deve ser conferida nas
 evidências vinculadas; uma decisão documental não substitui sua validação.
+
+## Decisões vigentes da expansão
+
+| ID | Decisão atual | Evidência |
+|---|---|---|
+| D55 | Integrar todas as 17 tabelas de treino, 32 Parquets e dicionário | [E00/E02](evidencias/E02_AQUISICAO_EXPANSAO.md) |
+| D56 | Selecionar todos os casos de janeiro–setembro/2020 por decisão, sem teto; manter relacionados | [Política temporal](RECORTE_E_LOTES.md) |
+| D57 | Executar local[2] com driver de 8 GiB, mantendo perfil padrão histórico de 2 GiB | [E01](evidencias/E01_PERFIL_EXECUCAO.md) |
+| D58 | Preservar 17 Silver e converter 58 datas ISO sem perda; revisões em filhos imutáveis | [Contrato](contratos/EXPANSAO_SILVER_E_ABT.md) |
+| D59 | Construir 16 blocos, 166 atributos e duas ABTs com features/labels separadas | [E05](evidencias/E05_ABTS_TEMPORAIS.md) |
+| D60 | Manter ML bloqueado e análise retrospectiva explícita dos nove meses | [E04](evidencias/E04_ATRIBUTOS_E_TEMPO.md) e [E06](evidencias/E06_PUBLICO_EXPANSAO.md) |
+| D61 | Publicar 42 Delta em namespace próprio; validar recuperação e restaurar CURRENT original | [E07](evidencias/E07_PUBLICACAO_EXPANSAO.md) |
+| D62 | Preservar regressão MVP e exigir X01–X17 com integrações sem skips | [E08](evidencias/E08_ACEITACAO_EXPANSAO.md) |
+
+D56 amplia D13–D16 sem modificar os contratos do MVP; D58 amplia D22–D27;
+D59 substitui a ABT estreita D36–D37 no fluxo atual. A Gold da expansão é
+reconstruída por snapshot, sem prometer MERGE seletivo da ABT histórica.
+A publicação atual usa a API S3; o rename POSIX D34 permanece histórico.
+
+## Registro histórico da fundação — D01 a D54
+
+As decisões abaixo preservam o motivo das escolhas F00–F11. Limites de volume,
+campos e nomes de interfaces dessa trilha não restringem os comandos atuais.
 
 | ID | Decisão | Contexto e justificativa |
 |---|---|---|
@@ -18,7 +41,7 @@ evidências vinculadas; uma decisão documental não substitui sua validação.
 | D10 | Usar dados reais Home Credit na ABT/análises e fixtures somente nos testes | Dados reais na execução local; fixtures sintéticas permitem testes sem acesso à competição. Restrições em [SOURCE](governance/SOURCE.md). |
 | D11 | Ambiente nativo isolado Linux/WSL: Python 3.11.14, Java 17, Spark 3.5.7 e Delta 3.3.2 | Matriz compatível e aproveitamento do código; alternativa Docker adicionaria serviço sem necessidade nesta fase |
 | D12 | Contrato v1 para snapshot RAW/recorte, com edição fixada e schema completo | Bloquear mudanças silenciosas; alternativa de aceitar colunas ausentes/novas automaticamente foi descartada |
-| D13 | MVP: até 50 mil casos por SHA-256 de seed fixa e case_id; preservar relacionados | Repetibilidade e limite de recursos; primeiras linhas ou amostragem por fração não atendem ao mesmo controle A expansão usa seleção temporal sem esse limite. |
+| D13 | MVP: até 50 mil casos por SHA-256 de seed fixa e case_id; preservar relacionados | Repetibilidade e limite de recursos; primeiras linhas ou amostragem por fração não atendem ao mesmo controle. A expansão usa seleção temporal sem esse limite. |
 | D14 | Três lotes simulados por WEEK_NUM: 0–51, 52–77 e 78–91 | Calendário contíguo e explícito; não pressupor chegadas reais |
 | D15 | Recorte imutável em pasta separada, publicado após checks e reconciliação | Preservar RAW e detectar alteração de saídas; alternativa de sobrescrever o recorte foi descartada |
 | D16 | Entrada Bronze explícita por seleção ou modo RAW, com namespaces e relatórios separados | Preservar origem/configuração e evitar mistura de coortes; alternativa de trocar globalmente data.raw foi descartada |
@@ -36,7 +59,7 @@ D22 — F03.1: a Silver inicial preserva todos os campos, valores e tipos
 numéricos do snapshot, incluindo códigos, nulos e negativos. Não aplicar
 sentinelas por aparência nem remover colunas por cardinalidade. Aplicar somente
 as conversões das 23 datas com guarda de perda. Decisão registrada em
-[catálogo Silver](silver/CATALOGO_REGRAS_SILVER.md) e no YAML da política;
+[catálogo Silver](historico/mvp/silver/CATALOGO_REGRAS_SILVER.md) e no YAML da política;
 implementação e validação registradas nas evidências F03. Uma futura mudança
 semântica exigirá evidência e revisão explícita da política.
 
@@ -56,7 +79,7 @@ ISO, parse válido e equivalência de ida e volta. Qualquer perda de preenchido
 bloqueia o snapshot inteiro, com métricas e sem descarte/quarentena automática.
 Comparar todas as colunas com a Bronze após restaurar a representação das datas,
 preservando valores, tipos restantes, nulos, grãos e metadados. Implementada e
-validada no recorte real; persistência documentada em [Delta inicial](silver/DELTA_INICIAL.md).
+validada no recorte real; persistência documentada em [Delta inicial](historico/mvp/silver/DELTA_INICIAL.md).
 
 D25 — F03.4: materializar um pacote inicial imutável por identidade de entrada,
 política, código e runtime. Gravar três tabelas Delta independentes, registrar
@@ -81,7 +104,7 @@ vinculado ao relatório por hash. Conferir estabilidade de código/configuraçã
 antes do aceite. Falha preserva pacotes e aceites anteriores; retry revalida os
 dados antes de reutilizar. Não há ponteiro `latest`: publicação histórica entre
 gerações e camadas está documentada em [F05](evidencias/F05_PUBLICACAO.md). Implementação e operação em
-[EXECUCAO_INICIAL.md](silver/EXECUCAO_INICIAL.md); resultados em
+[EXECUCAO_INICIAL.md](historico/mvp/silver/EXECUCAO_INICIAL.md); resultados em
 [F03_EXECUCAO_SILVER.md](evidencias/F03_EXECUCAO_SILVER.md).
 
 D28 — F04: transportar o replay completo em Parquet tipado, com envelope v1
@@ -113,7 +136,7 @@ colunas nos dois sentidos. Diagnósticos mensais e de cobertura só verificam
 idempotência nesta fase; indicadores Gold foram entregues em F06. Publicação,
 evolução e recuperação estão documentadas em F05.
 
-Detalhamento de F04: [Silver incremental](silver/INCREMENTAL.md).
+Detalhamento de F04: [Silver incremental](historico/mvp/silver/INCREMENTAL.md).
 
 D33 — F05: evoluir cópias gerenciadas para Silver v2 mediante contrato fixado
 por hash. Adicionar somente `_silver_contract_version int`, preencher 2 e provar
@@ -125,7 +148,7 @@ CURRENT atomicamente no filesystem POSIX. Lock exclusivo local, intentos e
 metadados de commit permitem retomar escritas privadas. Consumidor verifica o
 conjunto e faz ações sob contexto; blobs de código/configuração preservam
 proveniência histórica mesmo após mudanças no código de trabalho. Não é uma
-transação global entre tabelas ou garantia para objetos. [Protocolo](PUBLICACAO_E_RECUPERACAO.md).
+transação global entre tabelas ou garantia para objetos. [Protocolo](historico/mvp/PUBLICACAO_E_RECUPERACAO.md).
 
 D35 — F05: retenção Delta de 30 dias e pins indefinidos de publicações e entradas.
 Sem VACUUM real enquanto houver versões publicadas; qualquer retirada futura
@@ -137,7 +160,7 @@ antes de joins, valores opcionais preservados e flags de cobertura distintas
 da completude. Não há janela point-in-time comprovada. Soma double em ordem
 estável por num_group1 evita depender da ordem física, sem arredondamento.
 Oráculo SQL independente admite pequena tolerância aritmética; comparação
-incremental/integral exige igualdade exata. [Contrato](contratos/ABT.md).
+incremental/integral exige igualdade exata. [Contrato](historico/mvp/contratos/ABT.md).
 
 D37 — F06: comparar as três Silver para selecionar casos afetados, copiar ABT
 pai para saída privada e aplicar MERGE apenas às derivações diferentes. A cópia
@@ -146,7 +169,7 @@ têm poucos grupos e são materializados integralmente por SQL após cada merge;
 assim períodos antigos são recalculados e grupos vazios deixam a saída. Validar
 numeradores e denominadores diretamente na Silver. A manifestação analítica
 fixa três Silver e duas Gold; falha privada não altera a publicação aprovada.
-Operação: [ABT e indicadores](gold/ABT_E_INDICADORES.md).
+Operação: [ABT e indicadores](historico/mvp/gold/ABT_E_INDICADORES.md).
 
 D38 — F07: separar consumo de transformação. O relatório exige três publicações
 analíticas explícitas, verifica seleção/contrato/cadeia de pais e lê versões
@@ -168,7 +191,7 @@ D41 — F07: sinais n<500 e target=1<20 orientam a leitura, sem ocultar grupos o
 alegar significância. Limites observados de datas sinalizam janela parcial,
 sem inferir perda na origem. Cobertura, completude, maturação não auditada,
 recorte e disponibilidade temporal são explicitados antes da interpretação.
-Método e conclusões em [análise](analise/RESULTADOS.md).
+Método e conclusões em [análise](historico/mvp/analise/RESULTADOS.md).
 
 D42 — F08: SeaweedFS 4.53 Apache 2.0 nativo em loopback, com binário verificado
 por SHA-256, autenticação privada e estado persistente ignorado pelo Git.
@@ -189,14 +212,14 @@ Silver v2/Gold em prefixos privados. Comparar todas as tabelas com F04/F06.
 Manter o relatório F07 ligado às publicações locais originais; consumo S3 usa
 seu leitor explícito. Parada preserva backend; remoção validada só em fixture
 internamente criada. Retenção 30 dias/pins indefinidos, sem VACUUM real.
-[Provas e recursos](evidencias/F08_OBJETOS.md), [operação](objetos/OPERACAO.md).
+[Provas e recursos](evidencias/F08_OBJETOS.md), [operação](historico/mvp/objetos/OPERACAO.md).
 
 D45 — F09.1: separar execução operacional das demonstrações que injetam falhas.
 Usar update até lote explícito, replay idempotente e rebuild isolado por run_id,
 com entradas locais aprovadas e registry operacional separado de F08. Validar
 reconstrução antes de publicar; neste comando a Gold é materializada integralmente.
 Recusar limite anterior ao estado consumido. A preparação de entradas permanece
-nos comandos existentes; não há ingestão CDC. [Operação](operacao/COMANDO_UNICO.md)
+nos comandos existentes; não há ingestão CDC. [Operação](historico/mvp/operacao/COMANDO_UNICO.md)
 e [evidência F09.1](evidencias/F09_COMANDO_UNICO.md).
 
 D46 — F09.2: supervisionar a operação inteira, incluindo configuração e
@@ -205,7 +228,7 @@ Retentar somente falhas temporárias reconhecidas, até três tentativas; não
 repetir contrato inválido, fonte ausente, acesso negado, conflito ou erro desconhecido.
 Preservar o erro primário e bloquear retry quando o encerramento falhar.
 Um código não zero após ativação não significa rollback automático.
-[Estados/erros](operacao/ESTADOS_E_ERROS.md) e
+[Estados/erros](historico/mvp/operacao/ESTADOS_E_ERROS.md) e
 [evidência](evidencias/F09_ESTADOS_E_ERROS.md).
 
 D47 — F09.3: medir durações com relógio monotônico, preservando horários UTC
@@ -216,7 +239,7 @@ objetos de arquivos e marcadores S3A, bytes retidos de tráfego/escrita nova.
 Amostragem RSS Linux inclui processo/descendentes, com custo e limites declarados.
 Janela de coleta inclui guarda final da entrada; etapas dos componentes mantêm
 validações embutidas, sem alegar tempo puro de transformação ou overhead isolado.
-[Métricas](operacao/METRICAS.md), [evidência](evidencias/F09_METRICAS.md).
+[Métricas](historico/mvp/operacao/METRICAS.md), [evidência](evidencias/F09_METRICAS.md).
 
 D48 — F09.4: auditar uma operação/publicação explícita por leitura, conferindo
 relatórios, coorte, lotes/recibos, espelho e tabelas Delta. Separar run de consumo,
@@ -224,7 +247,7 @@ audit_run_id e tentativas aprovadas de criação observadas nos logs locais.
 Mapear colunas Gold explicitamente, fixando a implementação conhecida e
 rejeitando modelo desconhecido; não alegar parser SQL, autoria assinada ou catálogo
 global de acessos. F07 continua ligado ao filesystem F06. Inventário estável por
-identidade, com arquivo novo por auditoria. [Operação](operacao/LINEAGE_E_INVENTARIO.md)
+identidade, com arquivo novo por auditoria. [Operação](historico/mvp/operacao/LINEAGE_E_INVENTARIO.md)
 e [evidência](evidencias/F09_LINEAGE.md).
 
 D49 — F09.5: resumo pontual independente dos produtores, separando última
@@ -234,7 +257,7 @@ aprovação de qualidade armazenada de nova computação SQL. Limites iniciais d
 2× duração e 1,5× RSS derivam de baselines F09.3 fixadas por hash, somente para
 modo/lote/coorte comparáveis; não são SLA nem bloqueiam cargas. Consultas sem
 verificação nova geram relatório inclusive com avisos; verificação requerida
-e indisponível retorna 1. [Operação](operacao/RESUMO_OPERACIONAL.md) e
+e indisponível retorna 1. [Operação](historico/mvp/operacao/RESUMO_OPERACIONAL.md) e
 [evidência](evidencias/F09_RESUMO_OPERACIONAL.md).
 
 D50 — F09.6: testar fluxo completo em namespace S3 descartável com entradas
@@ -244,7 +267,7 @@ Silver/Gold como quality_rejected (3, sem retry), preservar seu relatório e
 ligar tentativa ao run_report por hash. Isolar relatórios da matriz do histórico
 normal, confinados ao repositório. Rebuild mantém operação lógica no retry.
 Não exigir Home Credit na CI: o ensaio local é separado e F10 usa fixtures
-sintéticas. [Matriz](operacao/MATRIZ_OPERACIONAL.md),
+sintéticas. [Matriz](historico/mvp/operacao/MATRIZ_OPERACIONAL.md),
 [evidência](evidencias/F09_MATRIZ_OPERACIONAL.md).
 
 D51 — F10: catalogar responsabilidades sem renomear testes vinculados às

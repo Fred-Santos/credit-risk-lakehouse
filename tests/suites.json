@@ -50,7 +50,8 @@
     "test_expansion_revision_delta.ExpansionIsolatedDeltaTests": "delta",
     "test_expansion_delivery.ExpansionDeliveryDeltaTests": "delta",
     "test_expansion_delivery.ExpansionDeliveryObjectTests": "objects",
-    "test_expansion_delivery.ExpansionPublicationPolicyTests": "unit"
+    "test_expansion_delivery.ExpansionPublicationPolicyTests": "unit",
+    "test_expansion_cli.ExpansionCliTests": "unit"
   },
   "manual_local": [
     "tests/operational_matrix_local.py"

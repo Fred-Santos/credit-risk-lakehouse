@@ -1,5 +1,7 @@
 # Evidência F03.3 — tratamentos com guarda de perda
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data: 12/11/2026. Python 3.11.14 / Spark 3.5.7, configuração local em UTC.
 Escopo: funções executadas e validadas; nenhuma tabela Silver/Delta materializada.
 
@@ -83,7 +85,7 @@ incluindo o parser EXCEPTION usado por padrão nesta sessão.
 ## Aceite e trabalho restante
 
 F03.3 aceita como tratamentos executáveis e validados. Manual em
-[TRATAMENTOS.md](../silver/TRATAMENTOS.md). Política v1 preserva todas as demais
+[TRATAMENTOS.md](../historico/mvp/silver/TRATAMENTOS.md). Política v1 preserva todas as demais
 informações; não aprova mapas de sentinela, drops ou estreitamento numérico.
 
 F03.4 ainda deve materializar as três tabelas Delta e registrar suas versões.

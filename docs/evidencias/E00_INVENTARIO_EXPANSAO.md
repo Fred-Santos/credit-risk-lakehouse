@@ -1,5 +1,7 @@
 # E00 — Inventário inicial e populações de 2020
 
+> Atualização de contexto em 07/12/2026: E00–E08 foram concluídas. As pendências de inventário/capacidade descritas abaixo são o registro inicial de 18/11; os resultados posteriores estão no [perfil completo](E00_PERFIL_FONTES.md), [E01](E01_PERFIL_EXECUCAO.md) e [E07](E07_PUBLICACAO_EXPANSAO.md).
+
 Data de referência: 18/11/2026. Estado: E00.1 e E00.3 concluídos; E00.2 e E00.4 pendentes.
 
 ## Execução e reprodução

@@ -36,6 +36,9 @@ jobs:
       - name: Syntax, configuration and catalogue checks
         working-directory: ${{ runner.temp }}/credit-risk-source
         run: bash scripts/project.sh scripts/check_code.py
+      - name: Validate current documentation against contracts
+        working-directory: ${{ runner.temp }}/credit-risk-source
+        run: .venv/bin/python "$GITHUB_WORKSPACE/scripts/check_documentation.py" --report artifacts/tests/documentation_checks.json
       - name: Required synthetic tests, including Spark, Delta, S3 and end-to-end
         working-directory: ${{ runner.temp }}/credit-risk-source
         run: bash scripts/project.sh scripts/run_tests.py --integration-required --report artifacts/tests/report.json
@@ -55,6 +58,7 @@ jobs:
             ${{ runner.temp }}/credit-risk-source/artifacts/tests/e2e_result.json
             ${{ runner.temp }}/credit-risk-source/artifacts/tests/acceptance_matrix.json
             ${{ runner.temp }}/credit-risk-source/artifacts/tests/code_checks.json
+            ${{ runner.temp }}/credit-risk-source/artifacts/tests/documentation_checks.json
             ${{ runner.temp }}/credit-risk-source/artifacts/tests/access_review.json
             ${{ runner.temp }}/credit-risk-source/artifacts/expansion/e08/expansion_acceptance.json
             ${{ runner.temp }}/credit-risk-source/artifacts/expansion/e08/expansion_e2e.json

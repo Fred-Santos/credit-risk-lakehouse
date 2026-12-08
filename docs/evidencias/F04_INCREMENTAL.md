@@ -1,5 +1,7 @@
 # Evidência F04 — lotes, revisões, merge e reconstrução
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data local: 12/11/2026, America/Sao_Paulo. Runtime do projeto: Python 3.11.14,
 Java 17, Spark 3.5.7 e Delta 3.3.2. Identificadores de execução usam UTC.
 
@@ -20,7 +22,7 @@ idempotência e reconstrução aprovadas. O roteiro passa a **30/72 itens e 5/12
 Código: [gerador/execução](../../src/pipelines/run_incremental_demo.py),
 [transporte Parquet](../../src/bronze/event_parquet.py) e
 [motor incremental](../../src/silver/incremental.py).
-Política e limites: [manual F04](../silver/INCREMENTAL.md).
+Política e limites: [manual F04](../historico/mvp/silver/INCREMENTAL.md).
 
 ## Testes aprovados
 

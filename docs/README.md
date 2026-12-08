@@ -1,14 +1,15 @@
 # Documentação do Credit Risk Lakehouse
 
 O projeto entrega um pipeline local de crédito com PySpark, Delta Lake e S3
-compatível via SeaweedFS. O MVP usa três fontes; a expansão integra as 17
-fontes lógicas de treino. Os produtos são retrospectivos e não estão aprovados
+compatível via SeaweedFS. A entrega atual integra 17 fontes lógicas de treino,
+447.305 casos e 92.174.107 linhas relacionadas, com duas ABTs e 42 Delta no S3. Os produtos são retrospectivos e não estão aprovados
 para treino preditivo. Dados reais, credenciais e saídas individuais ficam locais.
 
 ## Caminho principal
 
 | Documento | O que permite avaliar |
 |---|---|
+| [Estado atual verificado](ESTADO_ATUAL.md) | Volumes, políticas, IDs e interfaces conferidos |
 | [Arquitetura](entrega/ARQUITETURA.md) | Componentes, fluxo e garantias |
 | [Escopo do produto](ESCOPO_PRODUTO.md) | Problema, entregas e limites |
 | [Decisões técnicas](DECISOES.md) | Escolhas, justificativas e alternativas |
@@ -19,9 +20,10 @@ para treino preditivo. Dados reais, credenciais e saídas individuais ficam loca
 
 ## Contratos, operação e testes
 
-- [Contratos do MVP](contratos/README.md) e [contrato da expansão](contratos/EXPANSAO_SILVER_E_ABT.md).
+- [Contratos atuais](contratos/README.md) e [detalhamento Silver/ABTs](contratos/EXPANSAO_SILVER_E_ABT.md).
 - [Publicação e recuperação atuais](evidencias/E07_PUBLICACAO_EXPANSAO.md) e [operação S3 local](objetos/OPERACAO.md).
-- Procedimentos do MVP: [protocolo de publicação](PUBLICACAO_E_RECUPERACAO.md), [comando operacional F09](operacao/COMANDO_UNICO.md) e [lineage e inventário](operacao/LINEAGE_E_INVENTARIO.md).
+- Procedimentos atuais: [publicação e recuperação](PUBLICACAO_E_RECUPERACAO.md), [operação por fases](operacao/COMANDO_UNICO.md) e [lineage e inventário](operacao/LINEAGE_E_INVENTARIO.md).
+- [Histórico do MVP](historico/mvp/README.md): manuais F00–F11, configurações e interfaces preservados para regressão.
 - [Execução dos testes e CI](testes/EXECUCAO_E_CI.md).
 - [Matriz T01–T24 do MVP](testes/MATRIZ_ACEITACAO.md) e [matriz X01–X17 da expansão](testes/MATRIZ_EXPANSAO.md).
 
@@ -65,8 +67,9 @@ evidência detalham cada execução e seus limites.
 A CI está configurada; as evidências registram execução local, sem job remoto
 comprovado. A aprovação point in time para ML continua pendente.
 
-## Percurso didático opcional
+## Atualização e consistência
 
-O [guia da implementação](GUIA_ESTUDO_LAKEHOUSE.md) conecta conceitos,
-ferramentas, código e exercícios em 13 capítulos. É material de aprofundamento;
-a avaliação e a reprodução podem seguir apenas o caminho principal acima.
+A [revisão de consistência](REVISAO_CONSISTENCIA.md) identifica os artefatos antigos
+preservados, os manuais substituídos e como verificar links e contratos.
+Materiais pessoais de estudo são locais e ignorados pelo Git; o caminho principal
+acima é suficiente para avaliar e reproduzir o repositório versionado.

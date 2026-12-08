@@ -1,5 +1,7 @@
 # Evidência F05 — evolução, publicação e recuperação
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data local: 13/11/2026. Python 3.11.14, Java 17, Spark 3.5.7 e Delta 3.3.2.
 F05.1–F05.6 aceitas no filesystem local. A F06 consumiu essas publicações na sequência; [evidência Gold](F06_GOLD.md).
 
@@ -85,5 +87,5 @@ não são exigidos para consultar o snapshot antigo; as versões e os blobs
 publicados são verificados.
 
 Logs: `artifacts/f05/validation/integration.log` e `artifacts/f05/validation/real.log`.
-Operação em [PUBLICACAO_E_RECUPERACAO.md](../PUBLICACAO_E_RECUPERACAO.md);
-schema em [SILVER_GERENCIADA.md](../contratos/SILVER_GERENCIADA.md).
+Operação em [PUBLICACAO_E_RECUPERACAO.md](../historico/mvp/PUBLICACAO_E_RECUPERACAO.md);
+schema em [SILVER_GERENCIADA.md](../historico/mvp/contratos/SILVER_GERENCIADA.md).

@@ -1,101 +1,34 @@
-# Contratos — snapshot Home Credit e recorte
+# Contratos da entrega atual
 
-**Escopo: MVP preservado.** Este documento descreve contratos, procedimentos ou
-resultados do fluxo original de três fontes. Para a entrega atual de 17 fontes
-e 447.305 casos, consulte o [README](../../README.md) e os
-[contratos da expansão](../../docs/contratos/EXPANSAO_SILVER_E_ABT.md).
-As evidências e interfaces dos dois fluxos permanecem identificadas separadamente.
+Os contratos ativos cobrem as 17 tabelas lógicas de treino Home Credit e a
+seleção temporal de 447.305 casos. São normativos os YAMLs executáveis abaixo;
+manifestos registram os hashes realmente usados em cada execução.
 
+| Contrato/política | Papel |
+|---|---|
+| [Catálogo de fontes](../../configs/home_credit_expansion_catalog.yaml) | 32 shards Parquet e dicionário |
+| [Política temporal](../../configs/temporal_policy_v1.yaml) | Janelas e seleção de todos os relacionados |
+| [Silver](../../configs/contracts/expansion_silver_v1.yaml) | Schemas, chaves, 58 conversões ISO e bloqueios |
+| [Origem dos atributos](../../configs/contracts/expansion_feature_sources_v1.yaml) | Classificação dos campos de todas as fontes |
+| [Política de atributos](../../configs/expansion_features_v1.yaml) | 16 blocos e agregações retrospectivas |
+| [Gold](../../configs/contracts/expansion_gold_v1.yaml) | 166 atributos, metadados, labels e guardas ML |
+| [Análise](../../configs/expansion_analysis_v1.yaml) | Dimensões, denominadores e interpretação |
 
-O contrato do estado Silver persistido está em [SILVER_INICIAL.md](SILVER_INICIAL.md).
-Este documento continua descrevendo o snapshot RAW/recorte, com schemas de origem.
-A migração publicada está em [SILVER_GERENCIADA.md](SILVER_GERENCIADA.md), e o
-contrato de consumo Gold em [ABT.md](ABT.md).
+Leia o [contrato integrado Silver/ABTs](EXPANSAO_SILVER_E_ABT.md), o
+[dicionário da ABT](ABT.md) e o [protocolo de revisões](EVENTOS_REVISOES.md).
 
-Versão 1, em 12/11/2026. Escopo: arquivos RAW selecionados e seu recorte de
-desenvolvimento, ambos snapshots. Não é o contrato de eventos/revisões da Bronze
-incremental, nem o contrato final Silver/Gold.
+## Grãos
 
-## Definição executável
+Nível zero: `case_id`; nível um: `case_id/num_group1`; nível dois:
+`case_id/num_group1/num_group2`. A [base](TRAIN_BASE.md), a
+[estática](TRAIN_STATIC_0.md) e o [histórico de aplicações](TRAIN_APPLPREV_1.md)
+são parte desse conjunto, não seu limite. A [tabela de inventário atual](../ESTADO_ATUAL.md#fontes-e-volume)
+lista todas as fontes e volumes.
 
-[home_credit_v1.yaml](../../configs/contracts/home_credit_v1.yaml) contém:
+## Contratos preservados para regressão
 
-- Identificação da competição e da inspeção de origem.
-- SHA-256 e tamanho dos seis arquivos da edição adquirida.
-- Relação explícita de shards por tabela lógica.
-- Schema completo: **214 entradas de campos** entre as três tabelas.
-- Chaves, campos obrigatórios, referências, cobertura e quantidade mínima de linhas.
-- Escopo temporal e políticas de falha e preservação.
-
-Leitura e validação estão em [contracts.py](../../src/quality/contracts.py).
-Os esquemas de cada shard são conferidos antes da união por nome. Não usamos
-`allowMissingColumns=True` para esconder uma divergência de origem.
-
-| Tabela | Grão | Chave | Referência | Cobertura obrigatória da base |
-|---|---|---|---|---|
-| [train_base](TRAIN_BASE.md) | Caso de crédito | `case_id` | Não se aplica | Não se aplica |
-| [train_static_0](TRAIN_STATIC_0.md) | Registro estático por caso | `case_id` | Base por `case_id` | Sim, no snapshot deste MVP |
-| [train_applprev_1](TRAIN_APPLPREV_1.md) | Observação de aplicação anterior associada ao caso | `case_id`, `num_group1` | Base por `case_id` | Não; ausência é permitida |
-
-## Políticas comuns
-
-**Schema:** campos e tipos devem corresponder ao contrato. A ordem física pode
-variar; colunas ausentes, extras ou de tipo diferente bloqueiam a etapa. O código
-diagnostica o desvio antes de produzir uma saída aprovada. Evolução planejada
-exigirá revisão do contrato em vez de aceitação automática.
-
-**Nulabilidade:** as chaves são obrigatórias. Na base, também são obrigatórios
-data, mês, semana e rótulo. Os outros atributos podem ser nulos neste contrato
-inicial. Um campo não vira obrigatório apenas porque não teve nulos no snapshot.
-Nulos e NaN são perfilados; valores opcionais não são imputados nesta etapa.
-
-**Falhas:** schema inválido, chave duplicada/nula, referência órfã ou outra regra
-obrigatória reprovada bloqueia a publicação do recorte. Não eliminar registros
-inválidos silenciosamente. A RAW permanece preservada para investigação. Uma
-quarentena com fluxo operacional ainda será desenvolvida, se necessária.
-
-**Versão da fonte:** o contrato fixa a edição pelos checksums, além do schema.
-Uma alteração em arquivo de origem exige revisão explícita da edição e do
-contrato; não editar o checksum apenas para contornar uma falha desconhecida.
-Fontes de correções simuladas são novas entradas sob o
-[contrato separado de eventos](EVENTOS_REVISOES.md), implementado em F02.4.
-
-**Tempo:** `date_decision` é data do negócio; download e execução têm timestamps
-próprios. A disponibilidade dos atributos auxiliares no instante da decisão
-ainda não está comprovada. A entrega inicial é retrospectiva; esse metadado não
-constitui validação point-in-time ou autorização para treino preditivo.
-
-**Preservação:** não converter tipos, arredondar valores, preencher nulos ou
-tratar códigos/sentinelas neste recorte. Essas transformações pertencem à Silver
-e precisam de evidência semântica. A conversão da data usada nos checks não
-altera a coluna original do snapshot.
-
-## O que foi validado
-
-Os contratos foram exercitados na fonte real completa selecionada e no recorte
-de 50 mil casos. O manifesto do recorte guarda os dois relatórios de validação.
-Resultados e identificadores estão em
-[evidência de contratos e recorte](../evidencias/F00_CONTRATOS_RECORTE.md).
-
-O conjunto de regras tem 16 verificações agregadas, além da conferência exata
-dos schemas e dos fingerprints. Testes sintéticos cobrem violação de chave
-obrigatória, referência órfã, coluna extra, nulo opcional e histórico vazio.
-Ter essas regras aprovadas não conclui todos os testes de Silver ou Lakehouse.
-
-## Relação com as regras já existentes
-
-Os YAMLs `quality_rules.yaml` e `quality_rules_bronze.yaml` continuam pertencendo
-ao fluxo RAW anterior e à publicação Bronze, respectivamente. O YAML Bronze
-referencia este contrato desde F02.5: o adaptador gera regras de schema completo,
-chaves, nulos obrigatórios, volume e referências. Histórico opcional vazio com
-schema válido é permitido. Detalhes em [qualidade Bronze](../QUALIDADE_BRONZE.md).
-
-F02.4 separou unicidade do snapshot de identidade de revisão/evento.
-Não aplicar uma chave única por caso a todo um histórico de revisões acumuladas.
-
-## Expansão para todas as fontes de treino
-
-As [normas da Silver e ABTs da expansão](EXPANSAO_SILVER_E_ABT.md) definem
-17 tabelas, 166 atributos retrospectivos e labels separadas por população.
-Os contratos do MVP acima permanecem históricos e independentes. A expansão
-ainda não declara elegibilidade point in time nem maturação de target comprovada.
+`home_credit_v1.yaml`, `home_credit_events_v1.yaml`, `silver_initial_v1.yaml`,
+`silver_managed_v2.yaml` e `gold_v1.yaml` descrevem o MVP. São mantidos com hashes
+e interfaces originais para os testes históricos. O limite de `sample_policy.yaml`,
+as 23 datas e a ABT de 19 colunas não governam os produtos atuais.
+[Manuais históricos](../historico/mvp/contratos/README.md).

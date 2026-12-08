@@ -1,31 +1,13 @@
-# Data Lineage - RAW Pipeline
+# Lineage RAW e camadas atuais
 
-## 🔗 Fluxo Completo
-Kaggle Competition → download → unzip → cleanup → RAW/
-↓
-[Este pipeline documenta 👇]
+A trilha atual é catálogo remoto → journal RAW → Bronze temporal → Silver →
+auditoria/Gold → análise → manifesto S3/CURRENT. Arquivos, contratos, versões e
+relatórios são ligados por hashes. [Identificadores e escopo](../operacao/LINEAGE_E_INVENTARIO.md).
 
+`dataset_lineage.md` e `lineage_events/202602*.json` preservam execuções históricas
+de fevereiro/2026. Não são a cadeia dos 447.305 casos da expansão. A trilha atual
+está nos manifestos `_bronze.json`, `_silver.json`, `_gold.json`, `_analysis.json`
+e nas referências do manifesto S3, com evidências E02–E07.
 
-**Run ID**: `20260225T134256-abcd1234`
-
-## 📄 Artefatos
-
-| Artefato | Descrição |
-|----------|-----------|
-| [dataset_lineage.md](dataset_lineage.md) | Visão humana (top-50 arquivos) |
-| `lineage_events/runid_rawlineage.json` | Evento estruturado + **SHA256 hashes** |
-
-## 🔍 O que rastreia
-✅ Input: kaggle/home-credit-credit-risk-model-stability
-
-✅ Output: data/raw/ (X arquivos, Y GB)
-
-✅ Git commit: abc1234
-
-✅ Hashes: arquivo.parquet → a1b2c3d4...
-
-✅ Timestamps UTC
-
-
-
-> **🎯 Reprodutibilidade total**: Saiba exatamente o que foi baixado/gerado
+[Estado atual](../ESTADO_ATUAL.md), [lineage histórico](dataset_lineage.md)
+e [publicação E07](../evidencias/E07_PUBLICACAO_EXPANSAO.md).

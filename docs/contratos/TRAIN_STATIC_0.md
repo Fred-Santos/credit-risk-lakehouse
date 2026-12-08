@@ -1,31 +1,17 @@
-# Contrato — train_static_0
+# Contrato atual — train_static_0
 
-Versão 1. [Políticas comuns](README.md) e
-[schema completo dos 168 campos](../../configs/contracts/home_credit_v1.yaml).
+Norma: entrada `train_static_0` de [expansion_silver_v1.yaml](../../configs/contracts/expansion_silver_v1.yaml).
+Dois shards RAW formam uma tabela lógica de nível zero. Chave `case_id` única,
+não nula e não negativa; exige cobertura completa da base e nenhum caso órfão.
+São 1.526.659 linhas RAW e 447.305 linhas na Bronze/Silver da janela atual.
 
-Esta página descreve a origem. Na Silver, a tabela é `credit_static`, com 15
-datas nativas e demais valores/tipos preservados. Contrato persistido e
-diagnóstico temporal em [SILVER_INICIAL.md](SILVER_INICIAL.md).
+A Silver mantém todos os campos e aplica apenas as conversões ISO enumeradas
+no contrato. Não decodifica categorias, imputa ausências ou remove sentinelas
+por aparência. Datas posteriores à decisão permanecem disponíveis para análise
+retrospectiva; não aprovam uso preditivo.
 
-| Item | Definição |
-|---|---|
-| Grão | Um registro estático por caso de crédito |
-| Shards RAW | `train_static_0_0.parquet` e `train_static_0_1.parquet`, na pasta de treino |
-| Chave | `case_id` bigint, única e não nula após união dos shards |
-| Referência | `case_id` deve existir em `train_base` |
-| Cobertura | Todo caso da base deve ter um registro estático no snapshot publicado deste MVP |
-| Mínimo de linhas | Uma |
-| Atributos não chave | Presentes no schema, mas valores nulos permitidos |
-
-Os tipos existentes são bigint, double, boolean e string. A lista de todos os
-campos é mantida no YAML executável para evitar definições divergentes. Não
-inferir precisão monetária, unidade ou disponibilidade temporal apenas pelo nome.
-
-A cobertura integral foi escolhida porque os shards atuais cobrem todos os
-casos e o recorte preserva os relacionados. É uma regra da publicação deste
-snapshot, não uma afirmação de que todo sistema de crédito entrega todas as
-fontes simultaneamente. O modelo de chegada/revisões será separado em F02.4.
-
-Datas auxiliares permanecem strings; códigos, sentinelas e nulos não são alterados
-sem validação na Silver. Campos empiricamente sem nulos não viram obrigatórios
-automaticamente. Duplicatas entre arquivos devem bloquear a publicação.
+O bloco Gold seleciona campos diretos segundo
+[expansion_features_v1.yaml](../../configs/expansion_features_v1.yaml) e
+acrescenta presença/contagem. Não usa a antiga seleção estreita da ABT F06.
+[Dicionário e ABT](ABT.md), [contrato integrado](EXPANSAO_SILVER_E_ABT.md)
+e [contrato histórico](../historico/mvp/contratos/TRAIN_STATIC_0.md).

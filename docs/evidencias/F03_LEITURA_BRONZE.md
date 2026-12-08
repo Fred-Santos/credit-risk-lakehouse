@@ -1,5 +1,7 @@
 # Evidência F03.2 — carregamento lógico da Bronze aprovada
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data: 12/11/2026. Runtime local: Python 3.11.14 e Spark 3.5.7.
 Seleção `7d58bbdaa00cbabfbce54d26`. Leitura sem casts, tratamentos ou escrita
 de tabelas Silver. Dados originais, recorte e Parquets Bronze preservados.
@@ -7,7 +9,7 @@ de tabelas Silver. Dados originais, recorte e Parquets Bronze preservados.
 ## Implementação e comandos
 
 API: `src/silver/read_bronze.py`, função `open_bronze_snapshot`.
-Manual: [LEITURA_BRONZE.md](../silver/LEITURA_BRONZE.md).
+Manual: [LEITURA_BRONZE.md](../historico/mvp/silver/LEITURA_BRONZE.md).
 
 ```bash
 bash scripts/project.sh -m src.pipelines.check_silver_input \

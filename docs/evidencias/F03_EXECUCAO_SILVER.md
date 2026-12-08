@@ -1,5 +1,7 @@
 # Evidência F03.6 — execução repetível e aceite Silver inicial
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data local: 12/11/2026, America/Sao_Paulo. Os identificadores usam UTC e por isso
 podem começar com `20261113`. Runtime isolado do projeto: Python 3.11.14,
 Spark 3.5.7 e Delta 3.3.2. Dados reais Home Credit; fixtures separadas nos testes.
@@ -138,7 +140,7 @@ F03.6 aceita: execução parametrizada, criação/reutilização, contratos e fa
 demonstrados; F03 concluída no escopo Silver inicial local. O roteiro passa a
 **24/72 itens e 4/12 fases aceitas**.
 
-Manual operacional em [EXECUCAO_INICIAL.md](../silver/EXECUCAO_INICIAL.md).
+Manual operacional em [EXECUCAO_INICIAL.md](../historico/mvp/silver/EXECUCAO_INICIAL.md).
 O recibo aceita o snapshot Silver inicial, com seleção e pacote explícitos.
 Não há ponteiro global de publicação, merge incremental, ABT ou integração
 com objetos nesta entrega. F04.1 é o próximo trabalho: gerar lotes reais e

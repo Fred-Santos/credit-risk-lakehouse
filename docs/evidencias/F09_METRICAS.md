@@ -1,9 +1,11 @@
 # F09.3 — métricas operacionais consolidadas
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Em 13/11/2026 foram acrescentados relógio monotônico por etapa/operação/tentativa,
 contadores consolidados dos lotes, inventário lógico da publicação e amostragem
 RSS da árvore de processos. Implementação: `src/operation/metrics.py`, executor
-F09.1 e supervisor F09.2. [Dicionário e limites](../operacao/METRICAS.md).
+F09.1 e supervisor F09.2. [Dicionário e limites](../historico/mvp/operacao/METRICAS.md).
 Hashes da implementação executada estão nos relatórios dos runs aprovados.
 
 ## Execução real

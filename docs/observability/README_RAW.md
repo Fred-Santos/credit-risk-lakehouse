@@ -1,22 +1,14 @@
-﻿# Observability - RAW Metrics
+# Métricas e observabilidade atuais
 
-**Run ID**: `20260225T134256-abcd1234`
+A expansão registra contagens exatas em manifestos e mede duração/RSS/temporários
+por fase. Não usa estimativa de linhas por amostragem de 2% nem implementa os
+alertas de queda de bytes do template antigo. [Métricas atuais](../operacao/METRICAS.md).
 
-## 📈 KPIs Monitorados
+Os JSONs `metrics/202602*.json`, `latest_raw_metrics.json` e
+`latest_bronze_metrics.json` são saídas históricas do pipeline anterior.
+O prefixo `latest` pertence àquela trilha e não indica a execução atual.
+Os relatórios vigentes ficam em `artifacts/expansion/` e os pacotes aprovados em
+`data/*/expansion*`; todos permanecem locais.
 
-| Métrica | Descrição | Alert se |
-|---------|-----------|----------|
-| **Total Bytes** | Soma `data/raw/` | Drop >30% |
-| **File Count** | Total arquivos | Arquivos faltando |
-| **Row Estimates** | Amostragem 2% | - |
-| **Duration** | Tempo pipeline | - |
-
-## 🚨 Alerts Automáticos
-🔴 FAIL: missing_files
-
-🟡 WARN: new_files, bytes_drop
-
-## 📊 Últimos Runs
-latest_rawmetrics.json ← Atualizado sempre
-runid_rawmetrics.json ← Run específico
-runid_rawalerts.json ← Diferenças vs anterior
+A E07 mediu publicação/recuperação reutilizando snapshots; não é um benchmark
+RAW→Gold completo. [Evidência de recursos](../evidencias/E07_PUBLICACAO_EXPANSAO.md).

@@ -1,5 +1,7 @@
 # Evidência — aquisição e inspeção da Home Credit real
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data: 12/11/2026. Escopo aceito: F00.2 para desenvolvimento local, F00.3 e F02.1.
 F00.4/F00.5 e as demais entregas de F02 continuam pendentes.
 

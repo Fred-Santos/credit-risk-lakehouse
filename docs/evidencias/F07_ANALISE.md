@@ -1,5 +1,7 @@
 # Evidência F07 — análise, comunicação e reprodução
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data local: 13/11/2026. F07.1–F07.6 implementadas no filesystem local,
 consumindo as publicações aprovadas F06. O relatório é uma saída analítica;
 nenhuma tabela ou CURRENT foi modificado.
@@ -8,12 +10,12 @@ nenhuma tabela ou CURRENT foi modificado.
 
 | Item | Evidência |
 |---|---|
-| F07.1 | [Matriz P01–P06](../analise/PERGUNTAS_E_METODO.md), campos, população, períodos, fórmulas e limitações |
-| F07.2 | [Comando de consumo](../analise/EXECUCAO.md), três IDs explícitos, processo novo, metadata/UUIDs/versões e bundle com aceite |
+| F07.1 | [Matriz P01–P06](../historico/mvp/analise/PERGUNTAS_E_METODO.md), campos, população, períodos, fórmulas e limitações |
+| F07.2 | [Comando de consumo](../historico/mvp/analise/EXECUCAO.md), três IDs explícitos, processo novo, metadata/UUIDs/versões e bundle com aceite |
 | F07.3 | Figuras volume/desfecho, contagens e denominadores, flags de grupos pequenos e datas observadas parciais |
 | F07.4 | Cobertura mensal e composição por observações; ausência e preenchimento com denominadores distintos |
 | F07.5 | Baseline versus correção com mesmos casos/rótulos; atraso separado; gráficos históricos reproduzidos byte a byte |
-| F07.6 | [Conclusões revisadas](../analise/RESULTADOS.md), SQL independente, totais reconciliados e autorrevisão declarada |
+| F07.6 | [Conclusões revisadas](../historico/mvp/analise/RESULTADOS.md), SQL independente, totais reconciliados e autorrevisão declarada |
 
 ## Testes
 
@@ -96,7 +98,7 @@ própria prova ABT/Silver, sem ser reexecutado como transformação neste relat�
 A autorrevisão inspecionou as três figuras finais e revisou eixos, unidades,
 denominadores, meses pequenos, hipóteses e limites. Não houve avaliador externo.
 Detalhes numéricos, interpretação descritiva e investigação futura estão em
-[RESULTADOS.md](../analise/RESULTADOS.md); não há conclusão causal, validação de
+[RESULTADOS.md](../historico/mvp/analise/RESULTADOS.md); não há conclusão causal, validação de
 maturação do rótulo ou recomendação de concessão.
 
 ## Recursos e preservação

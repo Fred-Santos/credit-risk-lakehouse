@@ -1,11 +1,13 @@
 # F09.2 — estados, erros e retry limitado
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Em 13/11/2026 foi acrescentado o supervisor `src.operation.runner`, acessível
 por `src.pipelines.operate_lakehouse`. O processamento permanece no executor
 F09.1; sua identidade agora inclui os arquivos do supervisor para proveniência.
 As versões anteriores permanecem arquivadas nas publicações históricas.
 
-[Operação e códigos de saída](../operacao/ESTADOS_E_ERROS.md). A operação lógica
+[Operação e códigos de saída](../historico/mvp/operacao/ESTADOS_E_ERROS.md). A operação lógica
 recebe operation_id, e cada tentativa recebe outro run_id. Rebuild conserva
 operation_id durante retries. Relatórios de operação registram início/fim UTC,
 etapas, tentativas, erro, classificação, decisão de retry e erros de encerramento.

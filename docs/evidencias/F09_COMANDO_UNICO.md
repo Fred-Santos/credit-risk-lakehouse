@@ -1,5 +1,7 @@
 # F09.1 — comando operacional
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Em 13/11/2026, foi acrescentado `src.pipelines.run_lakehouse`, separado das
 demonstrações anteriores e sem alterar seus produtores. O código/configuração
 executados estão fixados pelos hashes dos relatórios F09. A interface coordena
@@ -7,7 +9,7 @@ as dependências já aprovadas RAW/recorte/Bronze/landing, o espelho por hash,
 Silver incremental, reconstrução independente e publicação Silver v2 + Gold S3.
 Aquisição e preparação dos aceites de entrada continuam nos comandos existentes.
 
-[Comando e modos](../operacao/COMANDO_UNICO.md). Update exige limite de lote;
+[Comando e modos](../historico/mvp/operacao/COMANDO_UNICO.md). Update exige limite de lote;
 replay reaplica pacotes no mesmo estado; rebuild usa outro namespace por run_id.
 O catálogo é o conjunto finito de eventos simulados aprovado em F04. O registry
 operacional é separado do registry F08. A Gold usa materialização integral nesta

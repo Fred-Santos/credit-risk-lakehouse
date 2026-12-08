@@ -2,7 +2,7 @@
 
 Escopo: todas as 17 tabelas de treino e casos decididos em janeiro–setembro/2020.
 Os produtos ficam em namespaces `expansion`, sem substituir os contratos e
-publicações de três tabelas do MVP. A ativação S3/CURRENT ampliada pertence à E07.
+publicações de três tabelas do MVP. A ativação S3/CURRENT ampliada foi validada na [E07](../evidencias/E07_PUBLICACAO_EXPANSAO.md).
 
 ## Silver
 

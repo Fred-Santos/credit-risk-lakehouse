@@ -1,5 +1,7 @@
 # Evidência — F01, ambiente local e preparação da aquisição
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data: 12/11/2026. Aceite F01 limitado a Linux x86_64/WSL2 desta sessão.
 Nenhum arquivo real Home Credit foi adquirido ainda. Não há execução Silver/Gold.
 
@@ -27,7 +29,7 @@ caber no orçamento dele; não dimensionar a solução com base nos 950 GiB da s
 Dependências diretas em [requirements.in](../../requirements.in), transitivas
 fixadas e com hashes em [requirements.lock](../../requirements.lock). Instalação
 nativa isolada escolhida para reutilizar código sem manter stack Docker adicional.
-A compatibilidade está justificada em [AMBIENTE_LOCAL.md](../AMBIENTE_LOCAL.md).
+A compatibilidade está justificada em [AMBIENTE_LOCAL.md](../historico/mvp/AMBIENTE_LOCAL.md).
 
 ## 2. Arquivos e mudanças executadas
 
@@ -133,7 +135,7 @@ bash scripts/project.sh -m kaggle auth login
 ```
 
 Em seguida, conferir o acesso e executar o download conforme
-[AMBIENTE_LOCAL.md](../AMBIENTE_LOCAL.md). F02.1 continua em andamento até validar
+[AMBIENTE_LOCAL.md](../historico/mvp/AMBIENTE_LOCAL.md). F02.1 continua em andamento até validar
 API, nomes e arquivos reais. A inspeção de F00.3, os contratos e o recorte não
 foram marcados como concluídos.
 

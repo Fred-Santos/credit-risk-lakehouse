@@ -1,10 +1,12 @@
 # Evidência F02.6 — valores e proveniência Bronze
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data: 12/11/2026. Runtime local isolado: Python 3.11.14 e Spark 3.5.7.
 Seleção `7d58bbdaa00cbabfbce54d26`, mesmas três tabelas e contrato congelado.
 Sem commit desta entrega; execução identificada pelos hashes de código no
 relatório de execução. Detalhes do protocolo em
-[RECONCILIACAO_BRONZE.md](../RECONCILIACAO_BRONZE.md).
+[RECONCILIACAO_BRONZE.md](../historico/mvp/RECONCILIACAO_BRONZE.md).
 
 ## Comandos
 

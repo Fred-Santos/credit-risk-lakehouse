@@ -1,8 +1,10 @@
 # F09.5 — resumo operacional e alertas locais
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Em 13/11/2026 foram acrescentados `src.operation.status` e o CLI
 `src.pipelines.operational_status`, sem alterar os produtores ou suas regras.
-[Operação, níveis de leitura e calibração](../operacao/RESUMO_OPERACIONAL.md).
+[Operação, níveis de leitura e calibração](../historico/mvp/operacao/RESUMO_OPERACIONAL.md).
 O resumo salva JSON e Markdown, exibindo execução, publicação, falhas, qualidade,
 relatórios sem estado final e limites locais. Não inicia serviços nem agenda
 monitoramento. O Spark é usado somente quando a leitura Delta é solicitada.

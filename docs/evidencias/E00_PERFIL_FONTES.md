@@ -1,5 +1,7 @@
 # E00 — Perfil completo das fontes de treino
 
+> Atualização de contexto em 07/12/2026: Perfil da etapa inicial, executado com heap de 2 GiB. A entrega posterior manteve driver de 8 GiB e completou Silver/Gold/publicação; ver [estado atual](../ESTADO_ATUAL.md). Hipóteses de orçamento abaixo não são medições finais.
+
 Evidência gerada a partir de `artifacts/expansion/source_profiles.json`.
 Dados de negócio não são exportados neste documento; todas as contagens são exatas.
 As chaves abaixo são candidatas observadas, ainda sujeitas à definição semântica
@@ -66,8 +68,8 @@ bash scripts/project.sh scripts/measure_resources.py --output artifacts/expansio
 bash scripts/project.sh -m scripts.summarize_expansion_profile
 ```
 
-O perfil usou o heap atual de 2 GB. A memória visível no Linux/WSL foi cerca de
-15 GiB. Aplicar o perfil de 8 GB e avaliar folga em E01; aumentos para 12/16 GB
+Este perfil inicial usou heap de 2 GiB. A memória visível no Linux/WSL foi cerca de
+15 GiB. A avaliação posterior do perfil de 8 GiB está na E01; aumentos para 12/16 GB
 não são seguros por pressuposto nesse limite da VM. A medição RSS soma a árvore
 de processos e pode contar páginas compartilhadas mais de uma vez.
 

@@ -25,6 +25,12 @@ def main():
     check_expansion()
     result={'status':'passed','python_files':len(python_files),'shell_files':len(shells),'yaml_files':len(configs),
             'catalogued_tests':len(tests),'check_scope':'syntax and catalogue; not a style reformat or type checker'}
+    # O export de CI é só código; na cópia com manuais, exigir consistência também.
+    if (ROOT/'docs/ESTADO_ATUAL.md').exists():
+        from check_documentation import check as check_documentation
+        documentation=check_documentation(ROOT)
+        if documentation['status']!='passed':raise ValueError(documentation['errors'])
+        result['documentation']=documentation
     target=args.report;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))
 
 

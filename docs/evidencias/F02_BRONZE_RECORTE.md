@@ -1,5 +1,7 @@
 # Evidência — entrada explícita e recuperação Bronze
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data: 12/11/2026. Aceite F02.3 no ambiente Linux/WSL da sessão.
 
 ## Entrada e execução

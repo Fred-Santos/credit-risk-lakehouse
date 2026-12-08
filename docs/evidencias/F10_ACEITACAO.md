@@ -1,5 +1,7 @@
 # F10 — CI e aceitação técnica
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data: 13/11/2026. Escopo: laboratório local com testes sintéticos reproduzíveis,
 recorte real aprovado sob acesso local e configuração de GitHub Actions. Nenhum
 push, publicação externa ou job remoto foi executado nesta sessão.

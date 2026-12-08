@@ -1,5 +1,7 @@
 # Datasets inventory (RAW)
 
+> Inventário/relatório histórico de fevereiro/2026, preservado como registro da execução indicada. O estado vigente das 17 fontes está no [estado atual](../ESTADO_ATUAL.md).
+
 - Run ID: 20260223T175139Z_1bc1491e
 
 - Raw dir: `data/raw`

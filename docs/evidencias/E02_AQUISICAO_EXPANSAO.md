@@ -1,5 +1,7 @@
 # E02 — Aquisição de apoio ao inventário da expansão
 
+> Atualização de contexto em 07/12/2026: A Bronze temporal foi concluída posteriormente em [E02](E02_BRONZE_TEMPORAL.md). As pendências mencionadas abaixo descrevem somente o momento desta aquisição; não são pendências atuais.
+
 Data de referência: 18/11/2026. Aquisição concluída; seleção Bronze temporal pendente.
 
 O catálogo versionado seleciona todas as 17 tabelas de treino, em 32 Parquets,

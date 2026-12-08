@@ -1,5 +1,7 @@
 # F11 — Entrega do laboratório e encerramento local
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data: 13/11/2026. Escopo: documentação, demonstração sintética real, reprodução
 por instruções e pacote local. Sem avaliador externo, publicação, commit/tag,
 push ou provisionamento AWS.

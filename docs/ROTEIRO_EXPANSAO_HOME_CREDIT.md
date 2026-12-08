@@ -18,7 +18,7 @@ do target.
 |---|---|
 | Fontes | Todas as tabelas lógicas de treino, incluindo todos os seus shards; preferir Parquet, sem duplicar a mesma fonte em CSV |
 | Teste oficial Kaggle | Inventariar separadamente; não misturar com a reserva temporal derivada do treino rotulado |
-| População | Todos os casos elegíveis nas janelas abaixo; retirar o teto de 50 mil apenas no novo fluxo |
+| População | Todos os casos elegíveis nas janelas abaixo; seleção temporal sem teto, isolada do recorte histórico |
 | RAW | Preservar arquivos completos e imutáveis, hashes, dicionário e proveniência; reutilizar aquisições íntegras |
 | Desenvolvimento ML | Casos com `date_decision` de 01/01/2020 a 31/05/2020, inclusive |
 | Avaliação temporal ML | Casos com `date_decision` de 01/06/2020 a 30/09/2020, inclusive |

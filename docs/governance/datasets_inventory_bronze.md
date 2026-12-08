@@ -1,5 +1,7 @@
 # Datasets inventory BRONZE
 - Run ID: 20260226T010510Z_b4c8535c
+> Inventário/relatório histórico de fevereiro/2026, preservado como registro da execução indicada. O estado vigente das 17 fontes está no [estado atual](../ESTADO_ATUAL.md).
+
 - Bronze dir: data/bronze
 
 | dataset | tipo | path |

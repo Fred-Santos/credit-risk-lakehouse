@@ -6,6 +6,9 @@ competição Home Credit — Credit Risk Model Stability e entrega bases analít
 por caso (ABTs), indicadores e análise de público para **447.305 casos** de
 janeiro a setembro de 2020.
 
+O [estado atual verificado](docs/ESTADO_ATUAL.md) reúne os volumes e as interfaces
+conferidos nesta revisão.
+
 A entrega inclui aquisição rastreável, camadas RAW/Bronze/Silver/Gold,
 reconciliação com as fontes, contratos de qualidade, publicação versionada e
 recuperação de falhas. Foi executada com dados reais em ambiente local Linux/WSL.
@@ -99,7 +102,7 @@ bash scripts/bootstrap_objects.sh
 Os bootstraps instalam Python 3.11.14, Java 17.0.21+9, Spark 3.5.7, Delta 3.3.2 e
 SeaweedFS 4.53 em `.venv/` e `.runtime/`, com versões e hashes declarados. Não é
 necessário instalar Spark separadamente ou usar Docker. Configure a autenticação
-Kaggle conforme as [instruções de aquisição](docs/evidencias/F00_F02_FONTE_REAL.md).
+Kaggle conforme as [instruções de aquisição](docs/AMBIENTE_LOCAL.md#autenticação-e-aquisição).
 
 O [perfil da expansão](configs/spark_expansion.yaml) usa `local[2]` e heap do
 driver de **8 GiB**. O host de execução tinha cerca de **15,46 GiB visíveis** no
@@ -238,7 +241,7 @@ seus bloqueios; os números da entrega real vêm das evidências com as 17 fonte
 O projeto começou com três tabelas e um recorte determinístico de 50 mil casos.
 Esse MVP permanece preservado para regressão e consulta histórica; a entrega
 atual usa todas as tabelas de treino e seleção temporal sem teto de casos.
-O [roteiro original](docs/ROTEIRO_EXECUCAO_LAKEHOUSE.md) documenta a primeira
+O [roteiro original](docs/historico/mvp/ROTEIRO_EXECUCAO_LAKEHOUSE.md) documenta a primeira
 entrega e o [roteiro da expansão](docs/ROTEIRO_EXPANSAO_HOME_CREDIT.md) reúne as
 fases E00–E08 e suas evidências.
 
@@ -249,4 +252,4 @@ fases E00–E08 e suas evidências.
 | [Contratos da expansão](docs/contratos/EXPANSAO_SILVER_E_ABT.md) | Grãos, tipos, atributos e ABTs |
 | [Resultados de público](docs/analise/PUBLICO_EXPANSAO.md) | Análise e limitações dos indicadores |
 | [Operação S3](docs/objetos/OPERACAO.md) | Serviço e persistência |
-| [Guia de estudo](docs/GUIA_ESTUDO_LAKEHOUSE.md) | Percurso didático pela implementação |
+| [Estado atual verificado](docs/ESTADO_ATUAL.md) | Volumes, interfaces e distinção dos artefatos históricos |

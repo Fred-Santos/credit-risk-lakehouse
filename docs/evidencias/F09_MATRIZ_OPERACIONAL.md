@@ -1,6 +1,8 @@
 # F09.6 — matriz operacional e fechamento de F09
 
-Execução local em 13/11/2026. [Matriz e método](../operacao/MATRIZ_OPERACIONAL.md).
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
+Execução local em 13/11/2026. [Matriz e método](../historico/mvp/operacao/MATRIZ_OPERACIONAL.md).
 O fluxo foi executado com entradas Home Credit reais já aprovadas e destinos
 S3 temporários, incluindo gates, espelho, incremento, reconstrução, publicação
 Silver v2/Gold, contratos e oráculos. Foram preservados RAW, entradas e publicações

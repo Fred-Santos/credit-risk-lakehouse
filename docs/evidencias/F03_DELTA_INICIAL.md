@@ -1,5 +1,7 @@
 # Evidência F03.4 — materialização Delta inicial
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data: 12/11/2026. Runtime local isolado: Python 3.11.14, Spark 3.5.7 e Delta
 3.3.2. Recorte real `7d58bbdaa00cbabfbce54d26`, com a Bronze aprovada anterior.
 
@@ -87,7 +89,7 @@ O arquivo de log registra o sucesso da suíte interna e o resultado do runner.
 ## Aceite e limites
 
 F03.4 aceita como persistência Delta inicial e leitura verificada. Manual em
-[DELTA_INICIAL.md](../silver/DELTA_INICIAL.md). Não representa aceite completo
+[DELTA_INICIAL.md](../historico/mvp/silver/DELTA_INICIAL.md). Não representa aceite completo
 Silver, publicação Gold ou uma transação Delta entre tabelas. O manifesto do
 pacote é técnico, com aceite Silver ainda pendente.
 

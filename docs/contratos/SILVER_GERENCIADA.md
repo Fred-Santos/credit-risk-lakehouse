@@ -1,39 +1,21 @@
-# Contrato Silver gerenciada v2 — F05
+# Silver atual — snapshots derivados e revisões
 
-Definição: [silver_managed_v2.yaml](../../configs/contracts/silver_managed_v2.yaml).
-Implementação: [evolution.py](../../src/publication/evolution.py).
+A entrega atual mantém a cadeia de snapshots aprovada em `_silver.json`.
+O contrato executável continua sendo
+[expansion_silver_v1.yaml](../../configs/contracts/expansion_silver_v1.yaml),
+com `_source_revision` e `_is_simulated`; não exige a coluna
+`_silver_contract_version` do contrato histórico F05.
 
-A v2 herda os campos de negócio/metadados Bronze do contrato Silver inicial e
-os sete campos de evento do estado F04. A única coluna nova autorizada é
-`_silver_contract_version`, do tipo `int`, preenchida com 2.
+[apply_revision](../../src/expansion/revisions.py) aceita upserts de linha inteira,
+tipados e explicitamente simulados. A maior revisão vence, reenvios idênticos
+não alteram o conteúdo e divergência na mesma chave/revisão rejeita a entrada.
+Não há exclusão ou expansão da coorte nesta versão.
 
-Essa coluna é técnica: identifica o contrato aplicado à linha. Não inventa
-atributo financeiro, não altera as regras de negócio e não comprova SCD tipo 2.
-Uma coluna de negócio futura exigirá contrato e migração próprios.
+O pai permanece imutável. Tabelas alteradas são copiadas e recebem MERGE em
+área privada; as demais reutilizam os pins do pai. Cada resultado é conferido
+com reconstrução independente por anti-join/union, contrato e leitura Delta.
+A cadeia de pais exige hashes válidos e ausência de ciclos. Casos afetados e
+períodos antigos/novos são registrados, mesmo em alteração só de auxiliar.
 
-## Migração permitida
-
-1. Validar exatamente o schema v1 da entrada versionada F04.
-2. Criar uma cópia privada Delta, versão 0, e reconciliar todos os valores.
-3. Executar `ALTER TABLE ... ADD COLUMNS` somente para a coluna aprovada.
-4. Preencher os registros existentes com 2, sem casts ou mudança das demais colunas.
-5. Comparar novamente todas as colunas antigas com a entrada e validar o estado v2.
-
-Para tabelas não vazias, a sequência produz normalmente versões 0/1/2. Uma
-tabela histórica vazia tem a coluna adicionada e pode dispensar o commit de
-backfill. Versões Delta são locais à tabela e não são a versão do contrato.
-
-Coluna obrigatória ausente, coluna inesperada ou tipo incompatível bloqueiam
-antes da cópia. Uma alteração inesperada na área privada também bloqueia a
-retomada. Não habilitamos evolução automática genérica nem overwriteSchema.
-
-## Regras preservadas e aceite
-
-Chaves, nulos, domínios, calendário e referências continuam nas definições
-herdadas. Estática mantém cobertura 1:1; histórico mantém 0:N e pode estar vazio
-com schema. Todos os marcadores existentes precisam estar preenchidos com 2.
-
-Não se modifica o estado F04 para demonstrar migração. As cópias ficam em
-`data/silver/samples/<selection_id>/published/<publication_id>/`.
-O consumidor só as vê depois do manifesto aprovado e da troca de CURRENT,
-conforme o [protocolo local](../PUBLICACAO_E_RECUPERACAO.md).
+[Contrato de eventos](EVENTOS_REVISOES.md), [operação incremental](../silver/INCREMENTAL.md)
+e [contrato histórico v2](../historico/mvp/contratos/SILVER_GERENCIADA.md).

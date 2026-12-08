@@ -1,5 +1,7 @@
 # Data Dictionary - RAW Layer
 **Run ID**: `20260225T134256-abcd1234`  
+> Perfis RAW históricos por arquivo, gerados em fevereiro/2026. Contagens, nulos e amostras referem-se à RAW daquela inspeção, não à janela atual. Para população/volume selecionado e contratos use o [estado atual](../ESTADO_ATUAL.md) e os [contratos](../contratos/README.md).
+
 **Gerado**: `2026-02-25T13:42:56Z`
 
 ## 📊 Sumário por Tabela

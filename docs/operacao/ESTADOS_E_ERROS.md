@@ -1,93 +1,31 @@
-# F09.2 — estados, erros e retomada
+# Estados, erros e retomada da entrega atual
 
-**Escopo: MVP preservado.** Este documento descreve contratos, procedimentos ou
-resultados do fluxo original de três fontes. Para a entrega atual de 17 fontes
-e 447.305 casos, consulte o [README](../../README.md) e os
-[contratos da expansão](../../docs/contratos/EXPANSAO_SILVER_E_ABT.md).
-As evidências e interfaces dos dois fluxos permanecem identificadas separadamente.
+As fases atuais usam recibos e manifestos, sem herdar a máquina de estados ou
+os códigos especializados do supervisor F09. Código de saída zero é necessário
+para encadear a próxima fase; uma exceção produz saída não zero.
 
+| Artefato | Significado |
+|---|---|
+| Staging e `_progress.json` | Trabalho privado em execução ou diagnóstico de falha |
+| `_bronze.json`, `_silver.json`, `_gold.json`, `_analysis.json` com `passed` | Pacote local aprovado com hashes e provas |
+| `artifacts/expansion/runs/<run>/receipt.json` | Fase, ID, reuso e heap de uma execução concluída |
+| `publication_attempts/<run>.json` | Resultado da tentativa de publicar, inclusive falha |
+| Manifesto S3 aprovado | Conjunto pinado disponível para leitura histórica |
+| `_CURRENT.json` | Publicação escolhida para consumo atual, não último processo executado |
 
-Use o supervisor para executar a interface operacional:
+Uma falha local não promove pacote parcial. Um pacote aprovado existente é
+verificado antes do reuso; corrupção não é corrigida por sobrescrita automática.
+Preserve staging/logs e investigue a causa, especialmente identidade, hash,
+schema, chaves ou parentesco de snapshots. Use IDs explícitos no retry.
 
-```bash
-bash scripts/objects.sh -m src.pipelines.operate_lakehouse \
-  --sample 7d58bbdaa00cbabfbce54d26 \
-  --source-report artifacts/f04/runs/20261113T020347Z_1609747b.json \
-  --mode update --batch b00_w000_051 \
-  --max-attempts 2 --retry-delay 2
-```
+Uma falha S3 antes do ponteiro preserva CURRENT anterior. Depois da troca, a
+publicação nova pode estar ativa mesmo com tentativa marcada como falha.
+Consulte o ponteiro/recibos e retome o mesmo conjunto. A matriz E07 verifica esse
+caso, rollback e reinício. Não deduza publicação vigente pela pasta mais nova.
+[Publicação e recuperação](../PUBLICACAO_E_RECUPERACAO.md).
 
-Os [modos e limites](COMANDO_UNICO.md) permanecem. O CLI direto
-`run_lakehouse` continua disponível; o supervisor é a entrada recomendada para
-classificação de falhas e retry. Não há agendador ou serviço de monitoramento.
-
-## Operação e tentativas
-
-`operation_id` identifica a solicitação lógica; cada tentativa tem outro run_id.
-Relatório principal: `artifacts/f09/operations/<operation_id>.json`. Relatórios
-do processamento: `artifacts/f09/runs/<run_id>.json`. Se a configuração do
-contexto falhar antes de criar um run_id, a tentativa tem run_id nulo e é
-identificada pelo operation_id e número da tentativa. As tentativas e suas etapas
-contêm horários UTC. A identidade de rebuild usa operation_id, por isso um
-retry não começa outra reconstrução. Uma nova invocação rebuild é outra operação.
-
-```mermaid
-stateDiagram-v2
-    [*] --> running
-    running --> passed: processamento e encerramento aprovados
-    running --> failed: erro definitivo ou tentativas esgotadas
-    running --> cancelled: interrupção do usuário
-    running --> retry_wait: erro recuperável com orçamento disponível
-    retry_wait --> running: próxima tentativa
-    retry_wait --> cancelled: interrupção do usuário
-```
-
-As etapas registradas incluem configuração do contexto, configuração/status/start
-do serviço, inicialização Spark, entradas, espelho, incremento, reconciliação e
-publicação. O relatório é atualizado atomicamente a cada transição. Falhas de
-encerramento ficam em cleanup_errors. As gravações dependem de o diretório de
-artefatos permanecer gravável; encerramento forçado do processo pode deixar um
-relatório running, que não constitui aceite.
-
-## Códigos de saída
-
-| Código | Significado |
-|---:|---|
-| 0 | Sucesso, incluindo encerramento necessário |
-| 1 | Falha inesperada ou encerramento reprovado sem erro anterior |
-| 2 | Uso inválido do CLI; argparse encerra antes de criar a operação |
-| 3 | Entrada/configuração inválida, qualidade reprovada reconhecida ou acesso S3 rejeitado |
-| 4 | Conflito de escritor local |
-| 5 | Falha temporária sem retomada concluída |
-| 130 | Interrupção do usuário |
-
-Não inferir rollback pelo código de saída. Uma falha após ativação, inclusive
-no encerramento, pode deixar uma publicação nova já aprovada. Consultar CURRENT
-e os manifestos; retry usa os mecanismos idempotentes dos componentes.
-
-## Política de retry
-
-Padrão: até duas tentativas, com espera de dois segundos. Limites: uma a três
-tentativas e espera de zero a 30 segundos. A espera é fixa e limitada. Cada
-tentativa encerra seu Spark antes da próxima; serviço que já estava ativo é
-preservado. Serviço iniciado pela operação é parado. Falha no cleanup bloqueia
-novo retry, para evitar iniciar outro escritor com encerramento incerto.
-
-São recuperáveis: erros de conexão/timeout reconhecidos pelo botocore, respostas
-HTTP 408/429/500/502/503/504 do cliente S3, timeout de inicialização do serviço e
-causas Java de conexão/rede explicitamente reconhecidas. A classificação Java
-usa classes reais das causas, sem procurar palavras na mensagem. Outros erros
-Java são tratados como definitivos até diagnóstico.
-
-Schema/contrato ou entrada inválidos, arquivo ausente, acesso negado, conflito
-de escritor e erros desconhecidos não são repetidos automaticamente. Reprovações SilverContractError/GoldQualityError recebem quality_rejected, sem
-retry, e o run preserva o relatório detalhado em quality_failure. As tentativas
-referenciam run_report por path e SHA-256 quando o executor produziu esse arquivo.
-A falha
-original é preservada mesmo quando o encerramento também falha. Cancelamento
-encerra sem retry. Não há loop infinito, descarte de dados ou reset de CURRENT.
-
-O supervisor não garante recuperação de qualquer falha física: o componente
-pode rejeitar estado inconsistente para preservar arquivos. O escopo continua
-sendo um host/driver cooperante. Consolidação de métricas, lineage e resumo
-operacional segue em F09.3–F09.5; matriz completa de falhas, em F09.6.
+A auditoria temporal pode terminar com `status=passed` enquanto `ml_ready=false`:
+o procedimento passou e a elegibilidade preditiva continua bloqueada.
+As diferenças intencionais de uma correção são avaliadas pelo cenário de
+propagação, não por exigir igualdade com o baseline.
+[Estados F09 históricos](../historico/mvp/operacao/ESTADOS_E_ERROS.md).

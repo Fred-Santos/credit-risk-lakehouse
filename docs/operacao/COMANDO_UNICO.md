@@ -1,51 +1,28 @@
-# Comando operacional — F09.1
+# Operar a entrega atual
 
-**Escopo: MVP preservado.** Este documento descreve contratos, procedimentos ou
-resultados do fluxo original de três fontes. Para a entrega atual de 17 fontes
-e 447.305 casos, consulte o [README](../../README.md) e os
-[contratos da expansão](../../docs/contratos/EXPANSAO_SILVER_E_ABT.md).
-As evidências e interfaces dos dois fluxos permanecem identificadas separadamente.
+A entrega de 17 fontes é executada por fases explícitas, encadeando os IDs.
+O [README](../../README.md#reproduzir-a-entrega-atual) contém a sequência copiável
+com captura dos IDs em JSON. Execute na raiz, em Bash, com código zero entre fases.
 
-
-O comando valida dependências locais já aprovadas (RAW, recorte, Bronze e landing
-F04), espelha entradas por hash e executa Silver → Gold → publicação S3.
-Não exige F05/F06 como comparadores nem injeta falhas ou reinicia o servidor
-no meio do processamento. A aquisição autenticada e os aceites de entrada
-estão no roteiro histórico do MVP; fonte ausente bloqueia a operação.
-
-```bash
-bash scripts/objects.sh -m src.pipelines.operate_lakehouse \
-  --sample 7d58bbdaa00cbabfbce54d26 \
-  --source-report artifacts/f04/runs/20261113T020347Z_1609747b.json \
-  --mode update --batch b00_w000_051
-```
-
-| Modo | Efeito |
+| Etapa | Interface |
 |---|---|
-| update | Aplica todos os pacotes até `--batch`, inclusive, preservando a ordem; exige limite explícito |
-| replay | Reenvia os pacotes ao mesmo estado; recibos/revisões evitam duplicações; sem limite, inclui todos |
-| rebuild | Cria estado novo por run_id e reconstrói os pacotes; sem limite, inclui todos; preserva o estado anterior |
+| Adquirir 33 arquivos | `scripts.acquire_expansion` |
+| Selecionar casos e construir Bronze | `scripts.build_expansion_bronze` |
+| Silver | `scripts.run_expansion silver --bronze-id ID` |
+| Auditoria temporal | `scripts.run_expansion audit --silver-id ID` |
+| Duas ABTs | `scripts.run_expansion gold --silver-id ID` |
+| Análise | `scripts.run_expansion analysis --silver-id ID --gold-id ID` |
+| Correção simulada | `scripts.run_expansion revision-demo --silver-id ID` |
+| Entrega/recuperação | `bash scripts/run_expansion_delivery.sh SILVER GOLD ANALISE SILVER_CORRIGIDA` |
+| Consumidor S3 | `scripts.deliver_expansion consume --selection-id ID` |
 
-`--batch` também limita replay/rebuild. É o batch_id exato do manifesto F04,
-não uma data de negócio. Um limite anterior a um lote já aplicado é recusado:
-para obter resultado histórico, usar rebuild em vez de tentar regredir o estado.
-A entrada é o catálogo finito de sete pacotes simulados da F04, não um feed CDC.
+Use `scripts/project.sh` nas fases Spark, `scripts/analysis.sh` na análise e
+`scripts/objects.sh` no consumidor S3. Todos compartilham o runtime principal;
+as extensões gráficas e S3 têm locks separados. A expansão usa perfil de 8 GiB,
+JVM nova e namespaces próprios. Não copie IDs das evidências para uma instalação nova.
 
-Cada execução compara a Silver com uma reconstrução independente antes de
-publicar. A Gold usa os mesmos contratos e SQL; nesta interface, materializa-se
-a ABT integral da saída selecionada. Publicações são imutáveis, com três Silver
-e duas Gold, e ficam em `operational-publications/<selection_id>`; CURRENT F08
-permanece no registro da demonstração. O estado operacional fica em `operations/`.
-Alterar código/configuração cria outra identidade de estado.
-
-Relatórios: `artifacts/f09/runs/<run_id>.json`. Mesmo uma falha registra etapa e
-causa quando ocorre dentro do executor. O [supervisor F09.2](ESTADOS_E_ERROS.md)
-registra também inicialização, tentativas, códigos de saída e classificação de retry.
-
-O serviço iniciado pelo comando é parado no finally; um serviço já ligado é
-mantido ligado. Backend e credenciais são preservados. Um lock operacional
-serializa comandos desta interface; os locks dos componentes continuam ativos.
-Adotar um host/driver cooperante por vez, incluindo execução das demonstrações.
-
-Validação real aprovada: [evidência F09.1](../evidencias/F09_COMANDO_UNICO.md).
-Não executar dois comandos Spark simultaneamente.
+Não há supervisor único da expansão com todos os estados/códigos F09. O shell
+de entrega começa nos snapshots aprovados e gera as derivações da correção;
+não realiza aquisição e Bronze. [Estados e retomada](ESTADOS_E_ERROS.md).
+Os comandos `src.pipelines.run_lakehouse` e `operate_lakehouse` continuam
+restritos ao [MVP histórico](../historico/mvp/operacao/COMANDO_UNICO.md).

@@ -1,5 +1,7 @@
 # Evidência F02.4 — eventos e revisões
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data: 12/11/2026. Ambiente: runtime local isolado descrito em
 [F01](F01_AMBIENTE.md); Python 3.11.14 e Spark 3.5.7.
 Aceite restrito ao contrato e à landing local de pequenos lotes de referência.

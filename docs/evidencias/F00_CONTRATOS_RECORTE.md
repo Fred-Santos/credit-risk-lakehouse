@@ -1,12 +1,14 @@
 # Evidência — contratos, coorte e lotes
 
+> Evidência histórica do MVP. Contagens, versões e resultados referem-se à execução registrada nesta fase. A entrega atual está em [E00–E08](../README.md#expansão).
+
 Data: 12/11/2026. Escopo: F00.4, F00.5 e F02.2.
 Fonte: arquivos reais Home Credit selecionados na entrega anterior.
 
 ## 1. Definições e implementação
 
-- [Contratos das tabelas](../contratos/README.md) e [YAML executável](../../configs/contracts/home_credit_v1.yaml).
-- [Política do recorte/lotes](../RECORTE_E_LOTES.md) e [configuração](../../configs/sample_policy.yaml).
+- [Contratos das tabelas](../historico/mvp/contratos/README.md) e [YAML executável](../../configs/contracts/home_credit_v1.yaml).
+- [Política do recorte/lotes](../historico/mvp/RECORTE_E_LOTES.md) e [configuração](../../configs/sample_policy.yaml).
 - [Validador](../../src/quality/contracts.py) e [construtor do recorte](../../src/pipelines/build_sample.py).
 
 Os schemas registram 214 entradas de campos entre três tabelas lógicas. Regras

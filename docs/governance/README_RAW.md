@@ -1,20 +1,15 @@
-# Governança de Dados - RAW Layer
+# Governança RAW atual
 
-## 📋 Inventário de Datasets
-**Run ID**: `20260225T134256-abcd1234`
+A aquisição atual verifica 32 Parquets de treino e o dicionário, 33 arquivos com
+journal e SHA-256. São 17 tabelas lógicas. O responsável pelo laboratório é
+Frederico Costa. A fonte e as condições registradas estão em [SOURCE](SOURCE.md).
 
-> **🔄 Atualizado**: Toda execução do pipeline
+O catálogo normativo é [home_credit_expansion_catalog.yaml](../../configs/home_credit_expansion_catalog.yaml).
+O inventário/volume vigente está no [estado consolidado](../ESTADO_ATUAL.md).
+[datasets_inventory.md](datasets_inventory.md) e
+[datasets_inventory_bronze.md](datasets_inventory_bronze.md) preservam os inventários
+de fevereiro/2026, com paths e pendências daquela execução; não são atualizados
+pelos comandos de expansão e não comprovam governança empresarial implementada.
 
-### Convenções
-| Campo | Status | Responsável |
-|-------|--------|-------------|
-| **Owner** | 🟡 TBD | Data Team |
-| **PII Classification** | 🟡 TBD | Compliance |
-
-### 📍 Datasets Catalogados
-Veja: [datasets_inventory.md](datasets_inventory.md)
-
-## 🎯 Objetivo
-- **Compliance**: Rastrear ownership + PII
-- **Discoverability**: Catálogo centralizado
-- **Audit**: Histórico de versões
+[Lineage atual](../operacao/LINEAGE_E_INVENTARIO.md) e
+[aquisição E02](../evidencias/E02_AQUISICAO_EXPANSAO.md).

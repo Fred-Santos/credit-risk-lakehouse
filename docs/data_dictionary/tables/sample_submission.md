@@ -1,5 +1,7 @@
 # sample_submission.csv
 
+> Perfil RAW histórico por arquivo. Não representa a seleção temporal atual; veja o [estado consolidado](../../ESTADO_ATUAL.md) e os [contratos ativos](../../contratos/README.md).
+
 - Run ID: 20260223T175139Z_1bc1491e
 
 - Linhas: 10

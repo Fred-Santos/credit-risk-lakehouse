@@ -1,6 +1,8 @@
 """Executa etapas da expansão em processo Spark novo com perfil de 8 GiB."""
 import argparse
+from contextlib import redirect_stdout
 import json
+import sys
 from pathlib import Path
 import uuid
 import yaml
@@ -31,30 +33,32 @@ def main():
         heap=spark._jvm.java.lang.Runtime.getRuntime().maxMemory()
         if abs(heap-8*1024**3)>64*1024**2:raise RuntimeError('Heap diverge de 8 GiB')
         contract=repo/'configs/contracts/expansion_silver_v1.yaml'
-        if args.phase=='silver':
-            result,reused=build_silver(repo,spark,repo/'data/bronze/expansion'/args.bronze_id,contract)
-        else:
-            silver=repo/'data/silver/expansion'/args.silver_id
-            audit_path=repo/'artifacts/expansion/temporal'/(args.silver_id+'.json')
-            if args.phase=='audit':
-                from src.expansion.temporal import audit_temporal
-                if audit_path.exists():
-                    result=json.loads(audit_path.read_text());reused=True
-                    from src.pipelines.download_home_credit import sha256
-                    if result['silver_manifest_sha256']!=sha256(silver/'_silver.json') or result['status']!='passed':raise ValueError('Auditoria anterior inválida')
-                else:result=audit_temporal(repo,spark,silver,contract,output=audit_path);reused=False
-                result={**result,'id':args.silver_id}
-            elif args.phase=='analysis':
-                from src.expansion.analysis import build_analysis
-                result,reused=build_analysis(repo,spark,silver,repo/'data/gold/expansion'/args.gold_id,repo/'configs/expansion_analysis_v1.yaml')
-            elif args.phase=='gold':
-                from src.expansion.gold import build_gold
-                from src.bronze.expansion import load_temporal_policy
-                result,reused=build_gold(repo,spark,silver,contract,repo/'configs/expansion_features_v1.yaml',
-                    repo/'configs/contracts/expansion_gold_v1.yaml',load_temporal_policy(repo/'configs/temporal_policy_v1.yaml'),audit_path=audit_path)
+        # Apenas o recibo final vai para stdout; builders podem emitir progresso.
+        with redirect_stdout(sys.stderr):
+            if args.phase=='silver':
+                result,reused=build_silver(repo,spark,repo/'data/bronze/expansion'/args.bronze_id,contract)
             else:
-                from scripts.simulate_expansion_revision import simulate
-                result,reused=simulate(repo,spark,silver,contract)
+                silver=repo/'data/silver/expansion'/args.silver_id
+                audit_path=repo/'artifacts/expansion/temporal'/(args.silver_id+'.json')
+                if args.phase=='audit':
+                    from src.expansion.temporal import audit_temporal
+                    if audit_path.exists():
+                        result=json.loads(audit_path.read_text());reused=True
+                        from src.pipelines.download_home_credit import sha256
+                        if result['silver_manifest_sha256']!=sha256(silver/'_silver.json') or result['status']!='passed':raise ValueError('Auditoria anterior inválida')
+                    else:result=audit_temporal(repo,spark,silver,contract,output=audit_path);reused=False
+                    result={**result,'id':args.silver_id}
+                elif args.phase=='analysis':
+                    from src.expansion.analysis import build_analysis
+                    result,reused=build_analysis(repo,spark,silver,repo/'data/gold/expansion'/args.gold_id,repo/'configs/expansion_analysis_v1.yaml')
+                elif args.phase=='gold':
+                    from src.expansion.gold import build_gold
+                    from src.bronze.expansion import load_temporal_policy
+                    result,reused=build_gold(repo,spark,silver,contract,repo/'configs/expansion_features_v1.yaml',
+                        repo/'configs/contracts/expansion_gold_v1.yaml',load_temporal_policy(repo/'configs/temporal_policy_v1.yaml'),audit_path=audit_path)
+                else:
+                    from scripts.simulate_expansion_revision import simulate
+                    result,reused=simulate(repo,spark,silver,contract)
         receipt={'phase':args.phase,'id':result['id'],'status':result['status'],'reused':reused,
             'runtime':str(runtime.relative_to(repo)),'heap_bytes':heap}
         (runtime/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')

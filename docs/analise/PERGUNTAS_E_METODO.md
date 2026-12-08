@@ -1,83 +1,35 @@
-# F07 — perguntas, população e método analítico
+# Análise atual — perguntas, população e método
 
-**Escopo: MVP preservado.** Este documento descreve contratos, procedimentos ou
-resultados do fluxo original de três fontes. Para a entrega atual de 17 fontes
-e 447.305 casos, consulte o [README](../../README.md) e os
-[contratos da expansão](../../docs/contratos/EXPANSAO_SILVER_E_ABT.md).
-As evidências e interfaces dos dois fluxos permanecem identificadas separadamente.
+Política executável: [expansion_analysis_v1.yaml](../../configs/expansion_analysis_v1.yaml).
+A análise cobre os 447.305 casos de janeiro–setembro/2020, união das ABTs de
+desenvolvimento e avaliação. As 17 fontes já estão integradas. Não há amostragem.
 
+| Produto | Pergunta e denominador | Linhas executadas |
+|---|---|---:|
+| `monthly` | Volume por mês e target=1 / labels válidas em 0/1 | 9 |
+| `coverage` | Casos com fonte / casos do mês, para cada uma das 16 auxiliares | 144 |
+| `missingness` | Nulos reais de cada atributo / casos do mês | 1.494 |
+| `composition` | Volume e target por segmentos fixados de histórico, produto e educação | 117 |
+| `period_compare` | Casos, target e três atributos entre desenvolvimento/avaliação | 2 |
 
-Definição de consumo da Gold v1, em 13/11/2026. O [escopo do produto](../ESCOPO_PRODUTO.md)
-apresentou P01–P06 como objetivos; esta matriz fecha o que será calculado.
-Política executável: [analysis_policy_v1.yaml](../../configs/analysis_policy_v1.yaml).
+Os 166 atributos entram em completude, inclusive flags e contagens estruturais.
+Presença de histórico não significa preenchimento de medidas; ausência não é
+zero financeiro. Categorias são códigos mascarados, sem significado inferido.
+A política fixa os segmentos antes da execução. São sinalizados grupos com
+menos de 500 casos ou 20 positivos; essas flags não são testes de significância.
 
-## População e publicações
+O numerador observado é 14.757, com 447.305 rótulos válidos, razão de 3,299%.
+A maturação e disponibilidade histórica do target não são comprovadas. A razão
+é retrospectiva e não representa taxa operacional atual ou causalidade.
+A disjunção das ABTs é por caso, sem independência por pessoa comprovada.
 
-O caso de crédito (`case_id`) é a unidade de análise. A seleção determinística
-tem 50 mil casos, preserva suas relações e não foi desenhada para inferência
-da carteira operacional. O rótulo não participa da [seleção por hash](../RECORTE_E_LOTES.md).
+A análise acessa explicitamente labels de avaliação para descrição. Não houve
+ajuste de imputadores, escalas, vocabulário, modelo ou seleção supervisionada.
+Usar este relatório futuramente para escolher modelo/atributos comprometeria a
+independência da reserva e exigiria redefinir a avaliação.
 
-| Papel | Publicação Gold | População |
-|---|---|---|
-| baseline | c711e23bdd5145ae78537a61 | 49.999 casos; um caso ainda retido na simulação |
-| corrected | e709bcefce9adab4b7d60562 | Mesmos 49.999 casos; duas revisões auxiliares declaradas |
-| final | 6f4406dd0180850e23d5283e | 50.000 casos após a chegada tardia |
-
-São snapshots aprovados da mesma seleção. O comando exige os três IDs,
-confere o contrato Gold e a cadeia de pais. Não usa CURRENT como escolha de
-entrada, não troca ponteiros e não reexecuta transformações Silver/Gold.
-
-## Perguntas fechadas
-
-| ID | Pergunta operacionalizada | Campos e cálculo | População/período | Limite e evidência |
-|---|---|---|---|---|
-| P01 | Quantos casos há por mês da decisão? | MONTH, date_decision, COUNT(*) | Todos os casos final; datas observadas de cada mês | Volume do recorte; limites de datas não comprovam cobertura operacional completa |
-| P02 | Qual a proporção de target=1 entre rótulos válidos? | COUNT(target=1) / COUNT(target em {0,1}); nulos separados | Total final e por MONTH | Fração descritiva; maturação/horizonte operacional não auditados; sem inferência de carteira |
-| P03 | Qual a cobertura das auxiliares e como se compõe o histórico? | has_static, has_previous_applications; preenchimento de static_annuity; contagens históricas; grupos 0, 1, 2–5, 6+ | Final por mês e por número de observações | Cobertura é existência de linha; completude tem outro denominador; observações não comprovam empréstimos distintos |
-| P04 | O que a correção simulada mudou mantendo os mesmos casos? | Diferenças por caso/coluna entre baseline e corrected; indicadores mensais antes/depois | Mesmos IDs, datas, semanas e rótulos obrigatoriamente | Mudanças só de valores podem deixar indicadores de contagem iguais; atraso final é outra comparação |
-| P05 | A mesma análise anterior pode ser reproduzida? | Versões/UUIDs por manifesto, hashes de código/configuração, semantic.json, PNG/SVG baseline | Mesmo trio explícito em processos novos | Resultados sem run_id/horário devem coincidir; arquivos e dependências precisam ser preservados |
-| P06 | Os números apresentados têm suporte verificável? | SQL de consumo ABT versus todos os indicadores Gold; segmentos versus SQL independente; totais meses/segmentos versus população | Cada uma das três publicações | Validação local das regras definidas; não equivale a auditoria de produção ou de semântica temporal |
-
-## Denominadores, ausência e grupos
-
-- Volume: número de casos, nunca linhas históricas depois de join 1:N.
-- Desfecho: target=1 dividido pelos rótulos 0/1. Nulo é ausente; outro valor
-  bloqueia o relatório. Zero rótulos válidos produz taxa NULL.
-- Cobertura estática/histórica: casos com linha correspondente / todos os casos.
-- Completude de annuity: casos com valor preenchido / todos os casos. O contrato
-  atual exige cobertura estática completa; isso não obriga preencher annuity.
-- Completude do montante histórico: observações com credamount preenchido /
-  todas as observações históricas, preservando esse denominador diferente.
-- Composição: grupos de contagem 0, 1, 2–5 e 6+. Grupo vazio é mostrado com n=0
-  e taxa não calculável; não imputar zero como desfecho observado.
-
-Os gráficos sinalizam n<500 ou menos de 20 target=1. São convenções de leitura,
-sem teste de significância, ocultação ou promessa de precisão estatística.
-A tabela apresenta todos os grupos e denominadores. Se a primeira/última data
-observada não abrange o mês calendário, o gráfico marca **janela observada
-parcial**. O sinal não é prova de falta de registros na origem: recorte, janela
-de aquisição e disponibilidade podem explicar a cobertura observada.
-
-## Interpretação permitida
-
-O relatório diferencia achado calculado, hipótese e investigação futura. Pode
-descrever variação de composição, cobertura e rótulos; não pode concluir que
-histórico causa inadimplência, que a fonte está completa ou que mudou uma taxa
-operacional real. Maturação do rótulo e disponibilidade dos atributos no momento
-da decisão não foram comprovadas. Nenhum segmento orienta concessão de crédito.
-
-Unidades monetárias não foram confirmadas. Comparamos valores individuais do
-caso corrigido sem somar montantes da população como dívida/exposição. Há um
-limite de 50 casos alterados para apresentação; acima dele o relatório falha,
-evitando coleta acidental da ABT completa no driver.
-
-## Execução e revisão
-
-As consultas de consumo estão em [queries.py](../../src/analytics/queries.py).
-O [gerador](../../src/pipelines/run_analysis.py) registra entradas e ambiente;
-[report.py](../../src/analytics/report.py) produz relatório e gráficos a partir
-dos agregados conferidos. A análise mantém o grão por caso e não altera tabelas.
-
-F07.6 é uma autorrevisão documentada: comparar números com os oráculos e
-interpretar os limites. Não alegar avaliação independente por outra pessoa.
-Instruções e resultados serão registrados junto da evidência de execução.
+SQL independente confere as cinco famílias de agregados contra Silver/ABTs.
+Readback compara as tabelas e os arquivos de relatório têm checksums. Somente
+agregados pequenos chegam ao driver. Não se usam os 22 meses da análise F07.
+[Resultados](PUBLICO_EXPANSAO.md), [execução](EXECUCAO.md) e
+[método F07 histórico](../historico/mvp/analise/PERGUNTAS_E_METODO.md).
